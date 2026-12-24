@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Draftroom — live</title>
+<link rel="icon" href="/draftroom.ico">
+<script>try { if (!localStorage.getItem('guideSeen')) location.replace('/guide'); } catch {}</script>
 <style>
 :root{
   --deep:#0f0f10; --bg:#141415; --card:#19191b; --raised:#232325;
@@ -169,7 +171,7 @@ button.primary:hover{background:#ffffff}
   <header>
     <div class="word">Draftroom</div>
     <div class="meta mono" id="conn">127.0.0.1 · connecting</div>
-    <div class="hdr-r"><span class="meta">Nothing is sent or posted without you.</span><button type="button" id="restartBtn" title="Restart the office">Restart</button></div>
+    <div class="hdr-r"><span class="meta">Nothing is sent or posted without you.</span><a href="/guide" style="color:var(--t1);text-underline-offset:3px">Guide</a><button type="button" id="restartBtn" title="Restart the office">Restart</button></div>
   </header>
 
   <section class="card office">

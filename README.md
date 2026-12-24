@@ -26,10 +26,14 @@ independent project. It is not made, endorsed or supported by Anthropic.
 git clone https://github.com/Abdullahrafe/draftroom.git
 cd draftroom
 npm install
-npm start
+npm run shortcut
 ```
 
-Open <http://127.0.0.1:8780> and click **Open desk**. A terminal window starts Claude Code in this folder. The first
+`npm run shortcut` puts a **Draftroom** icon on your desktop. Double-click it: the office starts in the background and
+opens (in its own window if your default browser is Chrome, Edge or Brave). `npm start` does the same in a terminal, and `npm run stop` stops it. The office shows a
+[getting started guide](web/guide.html) the first time.
+
+Click **Open desk** (with `npm start`, first open <http://127.0.0.1:8780>). A terminal window starts Claude Code in this folder. The first
 time, it asks whether you trust the folder (this turns on the safety hooks) and asks permission for the office's
 commands. Then write in the chat.
 

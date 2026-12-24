@@ -244,6 +244,14 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
       return res.end(readFileSync(path.join(ROOT, 'web', 'office.html')));
     }
+    if (req.method === 'GET' && u.pathname === '/guide') {
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
+      return res.end(readFileSync(path.join(ROOT, 'web', 'guide.html')));
+    }
+    if (req.method === 'GET' && u.pathname === '/draftroom.ico') {
+      res.writeHead(200, { 'Content-Type': 'image/x-icon' });
+      return res.end(readFileSync(path.join(ROOT, 'web', 'draftroom.ico')));
+    }
     if (req.method === 'GET' && u.pathname === '/clients') {
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
       return res.end(readFileSync(path.join(ROOT, 'web', 'clients.html')));

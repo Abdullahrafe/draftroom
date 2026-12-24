@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guide · Draftroom</title>
+<link rel="icon" href="/draftroom.ico">
+<style>
+:root{--bg:#141415;--card:#19191b;--line:#2a2a2e;--t1:#ededed;--t2:#a1a1a6;--accent:#e0a458}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--t1);font:15px/1.6 "Segoe UI",system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:32px 24px 64px}
+a{color:var(--t1);text-underline-offset:3px}
+a:hover{color:var(--accent)}
+h1{font-size:26px;margin:24px 0 4px}
+h2{font-size:17px;margin:32px 0 8px}
+p,li,dd{color:var(--t2)}
+b,dt,code{color:var(--t1)}
+ol,ul{padding-left:20px}
+li{margin:6px 0}
+code{font:13px Consolas,monospace;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+pre{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px;overflow-x:auto}
+pre code{border:0;padding:0}
+dt{margin-top:14px;font-weight:600}
+dd{margin:2px 0 0}
+nav{display:flex;gap:16px;font-size:13px}
+</style>
+</head>
+<body>
+<main>
+<nav><a href="/">Back to the office</a><a href="/clients">Clients</a></nav>
+<h1>Getting started</h1>
+<p>You write a brief, AI agents draft the work, a grader scores it, and it waits for you. Nothing is sent or posted: you do that.</p>
+
+<h2>Once: set up this PC</h2>
+<ol>
+<li>Install <a href="https://nodejs.org">Node.js</a> 22.9 or newer.</li>
+<li>Install <a href="https://code.claude.com/docs/en/setup">Claude Code</a>. In a terminal run <code>claude</code>, then <code>/login</code>.</li>
+<li>In the Draftroom folder run:
+<pre><code>npm install
+npm run shortcut</code></pre>
+You now have a <b>Draftroom</b> icon on your desktop.</li>
+</ol>
+
+<h2>Every day: start it</h2>
+<ol>
+<li>Double-click the <b>Draftroom</b> icon. The office opens.</li>
+<li>Click <b>Open desk</b> under the office picture. A terminal window opens: that is the Agency Head. Leave it open.</li>
+<li>The first time, that window asks whether you trust this folder. Say yes: it turns on the safety checks. It also asks before running the office's commands.</li>
+</ol>
+
+<h2>Your first job</h2>
+<ol>
+<li>Choose <b>New project</b>, give it a name and write what you need. For example: <i>Three taglines and a short About text for a neighbourhood bakery.</i></li>
+<li>Press <b>Send</b>. A new terminal window opens for the project. Watch the agents work in the office picture.</li>
+<li>When it appears under <b>Review</b>, read the draft and its score out of 10.</li>
+<li>Press <b>Approve</b> or <b>Reject</b>. Add a reason: the agent learns from it.</li>
+</ol>
+<p>Short questions do not need a project: choose <b>Quick question</b> and just ask.</p>
+
+<h2>Make it yours</h2>
+<ul>
+<li>Open <code>office.config.json</code> and set <code>studio</code> and <code>about</code>, then press <b>Restart</b>.</li>
+<li>Add folders nothing may open to <code>blockedFolders</code>.</li>
+<li>Click an agent in the office picture to choose its model and effort. Smaller models use less of your plan.</li>
+<li>Notion, Telegram, Figma and video tools are optional. See <code>README.md</code>.</li>
+</ul>
+
+<h2>If something does not work</h2>
+<dl>
+<dt>"No desk is open"</dt>
+<dd>Click <b>Open desk</b>. Your message is kept.</dd>
+<dt>Sent, but no answer</dt>
+<dd>Look at the terminal window. It is probably waiting for you to allow a command.</dd>
+<dt>The terminal window says "Not logged in"</dt>
+<dd>Type <code>/login</code> in that window.</dd>
+<dt>The icon does nothing</dt>
+<dd>Open a terminal in the Draftroom folder, run <code>npm start</code> and read the message.</dd>
+<dt>You moved the folder</dt>
+<dd>Run <code>npm run shortcut</code> again.</dd>
+<dt>Stop Draftroom</dt>
+<dd>Close the terminal windows, then run <code>npm run stop</code>.</dd>
+</dl>
+</main>
+<script>try { localStorage.setItem('guideSeen', '1'); } catch {}</script>
+</body>
+</html>
