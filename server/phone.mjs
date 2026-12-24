@@ -209,7 +209,7 @@ export function phone({ tg, sendPhoto, savePhoto, owner, log }) {
 
   async function read(c) {
     const dir = c.kind === 'job' ? path.join(DELIV, c.ref) : UPDATES;
-    const files = c.kind === 'job' ? drafts(jobs().find(j => j.folder === c.ref) || { files: [] }) : [JSON.parse(fs.readFileSync(path.join(UPDATES, c.ref), 'utf8')).playbook];
+    const files = c.kind === 'job' ? drafts(jobs().find(j => j.folder === c.ref) || { files: [] }) : [JSON.parse(fs.readFileSync(path.join(UPDATES, c.ref), 'utf8')).playbook].filter(safeName);
     for (const f of files.slice(0, 8)) {
       if (isImage(f)) { await sendPhoto(path.join(dir, f), f); continue; }
       if (!isText(f)) { await say(`${f}: open this one in the office page.`); continue; }

@@ -1,4 +1,5 @@
-// Self-check for the Telegram intake. Run: npm run check:telegram
+// Self-check for the Telegram intake: node server/telegram.check.mjs
+// Add --live to also ask X's real server. It is off by default, so the tests run without internet.
 import assert from 'node:assert/strict';
 import {extractPostUrls, oembedHtmlToText, classify, fetchPost, isCutOff} from '../core/intake/telegram.mjs';
 
@@ -32,7 +33,7 @@ assert.equal(classify({update_id: 3}, '5').kind, 'skip');
 console.log('offline checks: ok');
 
 // live: X's public oEmbed endpoint on a long-standing public post
-try {
+if (process.argv.includes('--live')) try {
   const p = await fetchPost('https://twitter.com/jack/status/20');
   assert.ok(p.text.length > 5 && p.author, `empty oEmbed result: ${JSON.stringify(p)}`);
   console.log(`live oEmbed: ok (${p.author}: "${p.text}")`);

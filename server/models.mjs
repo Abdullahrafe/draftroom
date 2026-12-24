@@ -25,7 +25,7 @@ function tail(file, max = 200000) {
 
 // shortcut: reads only the ends of the 40 newest logs; the highest version found is remembered in `store`.
 let cache = { at: 0 };
-export function labels(store, dirs = ['.claude'].map(d => path.join(os.homedir(), d, 'projects'))) {
+export function labels(store, dirs = [path.join(process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.claude'), 'projects')]) {
   if (Date.now() - cache.at < 600000) return cache.labels;
   let seen = {};
   try { seen = JSON.parse(readFileSync(store, 'utf8')); } catch {}

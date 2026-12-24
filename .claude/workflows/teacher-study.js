@@ -9,7 +9,7 @@ const ROOT = '.'
 const TARGETS = ['strategy', 'client-hunter', 'cold-outreacher', 'social-outreacher', 'social-media-manager', 'copywriter', 'seo-geo', 'ads', 'email', 'judge',
   'brand-reverse-engineer', 'web-designer', 'image-maker', 'case-study-builder', 'design-critic',
   'shopify-developer', 'wordpress-developer', 'web-developer', 'framer-developer', 'webflow-developer', 'qa-engineer']
-const STUDIO = TARGETS.slice(10, 16), DEV = TARGETS.slice(16)
+const STUDIO = TARGETS.slice(10, 15), DEV = TARGETS.slice(15)
 const a = args || {}
 if (!a.date || !Array.isArray(a.items) || !a.items.length) throw new Error('args need date and items (from tools/teacher-prep.mjs)')
 const items = a.items.filter(i => /^[\w-]+$/.test(i.id))

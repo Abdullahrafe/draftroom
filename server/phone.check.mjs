@@ -103,5 +103,13 @@ try {
   for (const n of [1, 2]) { w(`workspace/updates/p${n}.md`, 'playbook ' + n); w(`workspace/updates/p${n}.json`, { slug: 'ads', status: 'pending', playbook: `p${n}.md` }); }
   const past = new Date(Date.now() - 1000), pb = path.join(T, 'core/agency/agents/ads/playbook.md'); fs.utimesSync(pb, new Date(0), new Date(0)); for (const n of [1, 2]) fs.utimesSync(path.join(T, `workspace/updates/p${n}.md`), past, past);
   applyUpdate('p1.json'); assert.throws(() => applyUpdate('p2.json'), /changed after/); assert.equal(fs.readFileSync(pb, 'utf8'), 'playbook 1');
+  // a proposal cannot name a file outside the updates folder
+  w('private.txt', 'secret'); w('workspace/updates/p3.json', { slug: 'ads', status: 'pending', playbook: '../../private.txt' });
+  assert.throws(() => applyUpdate('p3.json'), /files missing/); assert.equal(fs.readFileSync(pb, 'utf8'), 'playbook 1');
+  // job.json written badly: a display name, plain text instead of a list, a path. The decision is saved whole.
+  const { jobs, decide } = await import(pathToFileURL(path.join(T, 'server/decisions.mjs')));
+  w('workspace/deliverables/odd/job.json', { title: 'Odd', status: 'review', agents: 'Ads' }); assert.deepEqual(jobs().find(j => j.folder === 'odd').agents, ['ads']);
+  w('workspace/deliverables/odd/job.json', { title: 'Odd', status: 'review', agents: ['Ads', '../../..', 'nobody'] });
+  await decide('odd', false, 'why'); assert.match(r('core/agency/agents/ads/lessons.md'), /rejected "Odd": why/); assert.ok(!fs.existsSync(path.join(T, 'lessons.md')));
   console.log('phone ok');
 } finally { fs.rmSync(T, { recursive: true, force: true }); }

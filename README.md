@@ -56,6 +56,9 @@ Edit `office.config.json`:
 | `figmaConnectorIds` | Only if your Figma connector has an ID instead of the plugin name. |
 | `country` | Two-letter code, for example `DE`. The lead search then keeps remote contracts open to it. |
 | `ffmpeg`, `python` | Commands or full paths, for the video features. |
+| `chrome` | Full path to Chrome if it is not in the usual place. The Teacher takes website pictures with it. |
+
+A setting name that is not in this table stops the agents, so a typo cannot switch a blocked folder off.
 
 Press **Restart** on the office page afterwards. Agents are described in `core/agency/`; starting or restarting
 builds them into `.claude/agents/`.

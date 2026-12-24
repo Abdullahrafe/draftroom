@@ -19,6 +19,7 @@ import { createTask, createLead, allLeads } from '../server/notion.mjs';
 import * as todo from '../server/todo.mjs';
 import { act, ACTIONS, person } from '../server/crm.mjs';
 import { saveJson } from '../server/safe-file.mjs';
+import { authors } from '../server/decisions.mjs';
 import { optedOut } from './outreach-log.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -36,7 +37,7 @@ try {
     const job = JSON.parse(readFileSync(jf, 'utf8'));
     if (job.notion?.id) { console.log('already written', job.notion.url); process.exit(0); }
     const output = 'http://127.0.0.1:8780/?job=' + encodeURIComponent(arg.job);
-    const r = await createTask({ title: job.title, agent: (job.agents || []).join(', '), output, notes: `Score ${job.score ?? 'n/a'} · ${dir}` });
+    const r = await createTask({ title: job.title, agent: authors(job.agents).join(', '),output, notes: `Score ${job.score ?? 'n/a'} · ${dir}` });
     saveJson(jf, { ...JSON.parse(readFileSync(jf, 'utf8')), notion: r });   // read again: they may have approved it meanwhile
     console.log('task', r.id, r.url);
   } else if (cmd === 'lead') {

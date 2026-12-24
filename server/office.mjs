@@ -174,7 +174,7 @@ const ownFile = n => typeof n === 'string' && n === path.basename(n) && /^[a-z0-
 async function upload(req, res, name) {
   const big = () => json(res, 413, { error: 'That file is over 1 GB. Put it in a folder and paste the path instead.' });
   if (Number(req.headers['content-length']) > MAX_FILE) return big();
-  const clean = path.basename(String(name || 'file')).normalize('NFKD').replace(/[^\w.-]+/g, '-').replace(/^[-.]+/, '').slice(-80) || 'file';
+  const clean = path.basename(String(name || 'file')).normalize('NFKD').replace(/[^\w.-]+/g, '-').replace(/^-*\./, 'file.').replace(/^[-.]+/, '').slice(-80) || 'file';   // صورة.png keeps its .png
   const file = Date.now().toString(36) + Math.random().toString(36).slice(2, 5) + '-' + clean, f = path.join(FILES, file);
   mkdirSync(FILES, { recursive: true });
   let size = 0;
@@ -224,7 +224,7 @@ async function guide(req, res) {
   }
   const ts = new Date().toISOString(), tab = { today: 'Today', all: 'All leads', hunt: 'Find leads' }[b.tab] || '';
   appendFileSync(EVENTS, JSON.stringify({ ts, ev: 'Guide', who: 'you', text, shot: Boolean(shot) }) + '\n');
-  appendFileSync(INBOX, JSON.stringify({ id, ts, to: 'guide', project: '', text: text + (shot ? ` [screenshot: ${shot}]` : '') + (l ? ` [lead on the board: ${JSON.stringify(l).slice(0, 3000)}]` : '') + (tab ? ` [they is on the ${tab} tab]` : '') + (b.today ? ` [today so far: ${JSON.stringify(b.today).slice(0, 800)}]` : '') }) + '\n');
+  appendFileSync(INBOX, JSON.stringify({ id, ts, to: 'guide', project: '', text: text + (shot ? ` [screenshot: ${shot}]` : '') + (l ? ` [lead on the board: ${JSON.stringify(l).slice(0, 3000)}]` : '') + (tab ? ` [they are on the ${tab} tab]` : '') + (b.today ? ` [today so far: ${JSON.stringify(b.today).slice(0, 800)}]` : '') }) + '\n');
   json(res, 200, { ok: true, id });
 }
 

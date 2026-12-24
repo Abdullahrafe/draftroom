@@ -40,6 +40,21 @@ for (const a of roster.agents) {
   }
   if (!existsSync(path.join(ROOT, '.claude', 'agents', a.slug + '.md'))) problems.push(`${a.slug}: .claude/agents file missing (run npm run build:agents)`);
 }
+// The workflows cannot read files, so each keeps its own agent lists. They must say what roster.json says.
+const slugs = keep => roster.agents.filter(keep).map(a => a.slug).sort().join();
+const of = dept => a => a.dept === dept && !a.grader;
+const LISTS = {
+  'agency-job': { STUDIO: of('studio'), DEV: of('dev'), GRADERS: a => a.grader, HOLD: a => a.status === 'hold' },
+  'weekly-update': { ACTIVE: a => !a.grader && a.status !== 'hold', STUDIO: of('studio'), DEV: of('dev') },
+  'teacher-study': { TARGETS: a => a.slug !== 'teacher' && a.status !== 'hold', STUDIO: a => a.dept === 'studio', DEV: a => a.dept === 'dev' },
+};
+for (const [flow, lists] of Object.entries(LISTS)) {
+  const src = readFileSync(path.join(ROOT, '.claude', 'workflows', flow + '.js'), 'utf8');
+  const code = src.match(/^const (TARGETS|ACTIVE|STUDIO|DEV|GRADERS|HOLD)\b\s*=\s*(\[[^\]]*\]|[^\r\n]+)[^\r\n]*/gm) || [];
+  let got = {};
+  try { got = new Function(`${code.join('\n')}\nreturn { ${Object.keys(lists).join()} };`)(); } catch (e) { problems.push(`${flow}.js: agent lists not found (${e.message})`); continue; }
+  for (const [name, keep] of Object.entries(lists)) if ([...got[name]].sort().join() !== slugs(keep)) problems.push(`${flow}.js: ${name} does not match roster.json`);
+}
 try { execFileSync(process.execPath, [path.join(ROOT, 'tools', 'hooks', 'guard.test.mjs')], { stdio: 'pipe' }); }
 catch (e) { problems.push('guard tests fail: ' + String(e.stdout || e.message).slice(0, 300)); }
 for (const f of ['.claude/settings.json', '.claude/workflows/agency-job.js', '.claude/workflows/weekly-update.js', 'web/office.html', 'server/office.mjs'])

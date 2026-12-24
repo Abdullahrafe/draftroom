@@ -17,7 +17,10 @@ const WORKSPACE = ROOTN + '/workspace/';
 let CONFIG = {};
 try { CONFIG = JSON.parse(readFileSync(process.env.GUARD_CONFIG || path.join(ROOT, 'office.config.json'), 'utf8')); }
 catch (e) { if (e.code !== 'ENOENT') BY = null; }
-const folders = list => (Array.isArray(list) ? list : []).map(x => norm(x).replace(/\/$/, '')).filter(Boolean);
+// A misspelled name would drop its block without a word, so an unknown one stops the agents too.
+const KNOWN = ['studio', 'about', 'blockedFolders', 'protectedFolders', 'figmaConnectorIds', 'country', 'ffmpeg', 'python', 'chrome'];
+if (Object.keys(CONFIG).some(k => !KNOWN.includes(k))) BY = null;
+const folders = list => [list || []].flat().map(x => norm(x).replace(/\/$/, '')).filter(Boolean);   // one folder may come without [ ]
 const BLOCKED = folders(CONFIG.blockedFolders), PROTECTED = folders(CONFIG.protectedFolders);
 const literal = t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const SPACED = new RegExp(String.raw`^((\/?[a-z]:?|\.{1,2})[\/\\].*)?(` + [ROOT, ...BLOCKED, ...PROTECTED].map(x => literal(path.basename(x))).join('|') + ')', 'i');
@@ -176,7 +179,7 @@ export function decide(input) {
   const swept = /^(Bash|PowerShell)$/.test(tool) ? commands.flatMap(c => (BLOCKED.length ? BLOCKED : ['\0']).map(b => sweeps(c, b))).find(Boolean) : '';
   if (swept === 'vw') return 'That search would include a blocked folder. Name one project folder.';
   if (swept) return 'That search would show .env. Name a folder (server, tools, workspace), or add --include=*.mjs.';
-  if (!BY && who) return 'core/agency/roster.json or office.config.json cannot be read, so no agent may run until it is repaired.';
+  if (!BY && who) return 'core/agency/roster.json or office.config.json cannot be read (or office.config.json has a setting name the office does not know), so no agent may run until it is repaired.';
   if (!agent) return null;                                  // main session: normal app permissions
 
   if (agent.status === 'hold') return `${agent.name} is on hold; it may not run.`;

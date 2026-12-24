@@ -14,6 +14,15 @@ const { decide, _roster } = await import('./guard.mjs');
 _roster['test-studio'] = { slug: 'test-studio', name: 'Test', status: 'active', dept: 'studio', bash: true };
 const W = (agent, file_path, tool='Write') => decide({ agent_type: agent, tool_name: tool, tool_input: { file_path } });
 const R = 'F:\\My Draftroom\\';
+// A typo in the settings must not drop a block: the real hook, each time with its own settings file.
+const withConfig = (config, agent_type) => {
+  const file = path.join(tmpdir(), 'draftroom-guard-typo.json'); writeFileSync(file, JSON.stringify(config));
+  return spawnSync(process.execPath, [fileURLToPath(new URL('./guard.mjs', import.meta.url))], { encoding: 'utf8', env: { ...process.env, GUARD_CONFIG: file },
+    input: JSON.stringify({ agent_type, tool_name: 'Read', tool_input: { file_path: 'E:/Secret/a.txt' } }) }).stdout;
+};
+assert.match(withConfig({ blockedFolders: 'E:/Secret' }), /is blocked/, 'one folder without [ ]');
+assert.match(withConfig({ blockedFolder: ['E:/Secret'] }, 'copywriter'), /does not know/, 'misspelled name stops the agents');
+assert.equal(withConfig({ studio: 'S', blockedFolders: [] }, 'copywriter'), '', 'good settings let them work');
 assert.equal(W('copywriter', R+'workspace\\deliverables\\x\\copy.md'), null);
 assert.ok(W('copywriter', R+'.claude\\agents\\copywriter.md'));
 assert.ok(W('copywriter', R+'.claude\\settings.json'));

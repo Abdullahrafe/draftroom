@@ -19,14 +19,19 @@ export const rebuild = () => execFileSync(process.execPath, [path.join(ROOT, 'to
 const today = () => new Date().toLocaleDateString('en-CA');
 
 // ---- review tray ------------------------------------------------------------------------------------
+// job.json is written by an agent: only agents on the roster count, by slug or by name, as a list or one word.
+export function authors(agents, team = roster().agents) {
+  return [agents].flat().map(x => team.find(a => [a.slug, a.name].some(n => n.toLowerCase() === String(x).toLowerCase()))?.slug).filter(Boolean);
+}
 export function jobs() {
+  const team = roster().agents;
   return readdirSync(DELIV, { withFileTypes: true }).filter(d => d.isDirectory()).map(d => {
     const jf = path.join(DELIV, d.name, 'job.json');
     if (!existsSync(jf)) return null;
     try {
       const j = JSON.parse(readFileSync(jf, 'utf8'));
       const files = readdirSync(path.join(DELIV, d.name)).filter(f => f !== 'job.json');
-      return { folder: d.name, ...j, files };
+      return { folder: d.name, ...j, agents: authors(j.agents, team), files };
     } catch { return null; }
   }).filter(Boolean).sort((a, b) => String(b.created || b.folder).localeCompare(String(a.created || a.folder)));
 }
@@ -39,7 +44,7 @@ export async function decide(folder, approved, reason) {
   saveJson(jf, j);
   // Lessons: every rejection, and approvals that carry a reason, go to the authors' lessons files.
   if (!approved || reason) {
-    for (const slug of j.agents || []) {
+    for (const slug of authors(j.agents)) {
       const lf = path.join(ROOT, 'core', 'agency', 'agents', slug, 'lessons.md');
       let t = (existsSync(lf) ? readFileSync(lf, 'utf8') : '# Lessons\n').replace(/_None yet\.[^\n]*\n?/, '');
       t = t.trimEnd() + `\n- ${today()} ${approved ? 'approved' : 'rejected'} "${j.title}"${reason ? ': ' + reason : ''}\n`;
@@ -72,7 +77,7 @@ export function applyUpdate(file) {
   }
   const pb = path.join(ROOT, 'core', 'agency', 'agents', u.slug, 'playbook.md');
   const next = path.join(UPDATES, u.playbook || '');
-  if (!safeName(u.slug) || !existsSync(next)) throw new Error('update files missing');
+  if (!safeName(u.playbook) || !existsSync(next)) throw new Error('update files missing');   // the agent names the file: never one outside this folder
   if (existsSync(pb)) {
     // each proposal is a full copy, so an older one would undo what was approved or edited after it was written
     if (statSync(pb).mtimeMs > statSync(next).mtimeMs) throw new Error('The playbook changed after this proposal was written. Reject it and run the weekly update again.');
