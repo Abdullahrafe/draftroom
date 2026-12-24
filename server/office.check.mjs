@@ -34,6 +34,13 @@ try {
     const r = await call('POST', '/api/upload?name=' + encodeURIComponent(name), { ...file, Origin: OWN }, 'x');
     assert.match(JSON.parse(r.body).file, end, name);
   }
+  // a window that stopped at a permission question is named until it moves on
+  const log = e => fs.appendFileSync(path.join(T, 'events.jsonl'), JSON.stringify({ ts: new Date().toISOString(), session: 's1', ...e }) + '\n');
+  const line = async () => JSON.parse((await call('GET', '/api/status')).body).text;
+  fs.writeFileSync(path.join(T, 'alive-desk'), new Date().toISOString());
+  assert.match(await line(), /open but not listening/);
+  log({ ev: 'DeskStatus', project: '', waiting: true }); assert.match(await line(), /desk window is waiting for your OK/);
+  log({ ev: 'PostToolUse' }); assert.doesNotMatch(await line(), /waiting for your OK/);
   console.log('office ok');
 } finally {
   server.kill(); await new Promise(r => server.exitCode === null && server.signalCode === null ? server.once('exit', r) : r());
