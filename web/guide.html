@@ -4,84 +4,334 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Guide · Draftroom</title>
-<link rel="icon" href="/draftroom.ico">
+<link rel="icon" href="draftroom.ico">
 <style>
-:root{--bg:#141415;--card:#19191b;--line:#2a2a2e;--t1:#ededed;--t2:#a1a1a6;--accent:#e0a458}
+:root{--bg:#141415;--card:#19191b;--raised:#232325;--line:#2c2c31;--t1:#ededed;--t2:#a1a1a6;--t3:#85858b;--accent:#e0a458;--pos:#4cc38a}
 *{box-sizing:border-box}
+html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--t1);font:15px/1.6 "Segoe UI",system-ui,sans-serif}
-main{max-width:720px;margin:0 auto;padding:32px 24px 64px}
 a{color:var(--t1);text-underline-offset:3px}
 a:hover{color:var(--accent)}
-h1{font-size:26px;margin:24px 0 4px}
-h2{font-size:17px;margin:32px 0 8px}
-p,li,dd{color:var(--t2)}
-b,dt,code{color:var(--t1)}
-ol,ul{padding-left:20px}
-li{margin:6px 0}
-code{font:13px Consolas,monospace;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
-pre{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px;overflow-x:auto}
-pre code{border:0;padding:0}
-dt{margin-top:14px;font-weight:600}
-dd{margin:2px 0 0}
-nav{display:flex;gap:16px;font-size:13px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h1{font-size:30px;line-height:1.2;margin:0 0 8px}
+h2{font-size:20px;margin:0 0 4px}
+h3{font-size:15px;margin:0 0 4px;line-height:30px}
+p{color:var(--t2);margin:0 0 12px}
+b{color:var(--t1)}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+code{font:13px Consolas,monospace;background:var(--raised);border-radius:6px;padding:1px 6px;overflow-wrap:anywhere}
+
+.page{display:grid;grid-template-columns:220px minmax(0,720px);gap:40px;justify-content:center;padding:24px}
+nav{position:sticky;top:24px;align-self:start;display:flex;flex-direction:column;gap:2px}
+nav .brand{display:flex;align-items:center;gap:10px;font-weight:600;padding:0 10px 14px}
+nav .brand img{width:28px;height:28px}
+nav a{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:8px;text-decoration:none;color:var(--t2);font-size:14px}
+nav a:hover{background:var(--card);color:var(--t1)}
+nav a[aria-current="true"]{background:var(--raised);color:var(--accent)}
+nav .out{margin-top:12px;border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:2px}
+main{min-width:0}
+section{padding-top:48px;scroll-margin-top:8px}
+section:first-child{padding-top:0}
+
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:20px 0 0;padding:0;list-style:none}
+.flow li{position:relative;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;font-size:13px;line-height:1.5;color:var(--t2)}
+.flow li svg{width:24px;height:24px;color:var(--t1);margin-bottom:8px;display:block}
+.flow li b{display:block;font-size:14px}
+.flow li+li::before{content:"›";position:absolute;left:-10px;top:50%;transform:translateY(-50%);color:var(--t3)}
+
+.steps{list-style:none;margin:16px 0 0;padding:0;counter-reset:s}
+.steps>li{counter-increment:s;position:relative;padding:0 0 22px 46px}
+.steps>li::before{content:counter(s);position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--bg);font-weight:700;font-size:14px;display:grid;place-items:center}
+.steps>li:not(:last-child)::after{content:"";position:absolute;left:14.5px;top:36px;bottom:6px;width:1px;background:var(--line)}
+.steps p{margin:0 0 10px}
+
+.cmd{display:flex;align-items:flex-start;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 10px 10px 16px;margin:0 0 10px}
+.cmd pre{margin:0;padding:3px 0;flex:1;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.7 Consolas,monospace}
+button.copy{font:inherit;font-size:12px;color:var(--t1);background:var(--raised);border:1px solid var(--line);border-radius:7px;padding:3px 12px;cursor:pointer;min-width:68px}
+button.copy:hover{border-color:var(--t3)}
+
+/* small pictures of the real screens */
+.shot{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:4px 0 10px;font-size:13px;color:var(--t2)}
+.shot .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.shot .row+.row{margin-top:8px}
+.ui{display:inline-block;border:1px solid var(--line);background:var(--raised);color:var(--t1);border-radius:8px;padding:5px 12px}
+.ui.main{background:var(--t1);border-color:var(--t1);color:var(--bg);font-weight:600}
+.ui.field{background:var(--bg);color:var(--t2);flex:1;min-width:150px}
+.end{margin-left:auto}
+.dot{width:8px;height:8px;border-radius:50%;background:#e5635b;flex:none}
+.score{margin-left:auto;color:var(--pos);font-weight:700}
+.desk{display:flex;align-items:center;gap:16px}
+.desk figure{margin:0;text-align:center;color:var(--t1);font-size:12px}
+.desk figure img{width:56px;height:56px;display:block;margin:0 auto 4px}
+.chat{display:flex;flex-direction:column;gap:8px;max-width:380px}
+.chat div{padding:7px 12px;border-radius:12px;background:var(--raised);color:var(--t1);align-self:flex-start}
+.chat div.me{align-self:flex-end;background:#3a2f20}
+.chat .keys{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:none;padding:0;align-self:stretch}
+.chat .keys span{background:var(--raised);border:1px solid var(--line);border-radius:8px;text-align:center;padding:5px}
+
+.table{overflow-x:auto;margin:0 0 12px;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:7px 14px;border-bottom:1px solid var(--line);color:var(--t2);vertical-align:top}
+th{color:var(--t1);background:var(--card);font-weight:600}
+tr:last-child td{border-bottom:0}
+td:first-child{color:var(--t1);white-space:nowrap}
+
+.tip{display:flex;gap:12px;border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:0;font-size:14px;color:var(--t2)}
+.tip svg{margin-top:2px}
+label.done{display:inline-flex;gap:8px;align-items:center;font-size:13px;color:var(--t2);cursor:pointer}
+label.done input{accent-color:var(--pos);width:16px;height:16px;margin:0}
+label.done:has(input:checked){color:var(--pos)}
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:0 16px;margin:0 0 8px}
+summary{cursor:pointer;padding:11px 0;font-weight:600;font-size:14px}
+details p{font-size:14px}
+footer{margin:40px 0 24px;border-top:1px solid var(--line);padding-top:20px}
+
+@media (max-width:860px){
+  .page{grid-template-columns:minmax(0,1fr);gap:20px;padding:16px}
+  nav{position:static;flex-direction:row;flex-wrap:wrap}
+  nav .brand{width:100%;padding-bottom:6px}
+  nav .out{margin:0;border:0;padding:0;flex-direction:row}
+  .flow{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .flow li+li::before{display:none}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
+<div class="page">
+<nav aria-label="Guide">
+  <span class="brand"><img src="draftroom.ico" alt="">Draftroom guide</span>
+  <a href="#start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>How it works</a>
+  <a href="#setup"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>Set up your PC</a>
+  <a href="#daily"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>Open it</a>
+  <a href="#job"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19l4-1 10-10-3-3L6 15z"/></svg>Your first job</a>
+  <a href="#phone"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/></svg>Telegram</a>
+  <a href="#boards"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 4v16"/></svg>Notion</a>
+  <a href="#yours"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Make it yours</a>
+  <a href="#help"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.7M12 17h.01"/></svg>Fix a problem</a>
+  <div class="out"><a href="/">Back to the office</a><a href="/clients">Clients</a></div>
+</nav>
+
 <main>
-<nav><a href="/">Back to the office</a><a href="/clients">Clients</a></nav>
-<h1>Getting started</h1>
-<p>You write a brief, AI agents draft the work, a grader scores it, and it waits for you. Nothing is sent or posted: you do that.</p>
+<section id="start">
+  <h1>A small agency on your PC</h1>
+  <p>You write what you need. AI agents draft it, a grader scores it, and it waits for you. <b>Nothing is sent or posted:</b> you do that.</p>
+  <ol class="flow">
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><b>You ask</b>Type a brief in the office.</li>
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0M16 5.5a3 3 0 0 1 0 5.5M18 14.5a6 6 0 0 1 3 5.5"/></svg><b>Agents draft</b>Writers, designers, developers.</li>
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6 .8-4.4 4.2 1.1 6-5.4-2.9-5.4 2.9 1.1-6L3.3 9.4l6-.8z"/></svg><b>Grader scores</b>Under 8 out of 10 goes back once.</li>
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.5L16 9.5"/></svg><b>You decide</b>Approve or reject, then send it.</li>
+  </ol>
+</section>
 
-<h2>Once: set up this PC</h2>
-<ol>
-<li>Install <a href="https://nodejs.org">Node.js</a> 22.9 or newer.</li>
-<li>Install <a href="https://code.claude.com/docs/en/setup">Claude Code</a>. In a terminal run <code>claude</code>, then <code>/login</code>.</li>
-<li>In the Draftroom folder run:
-<pre><code>npm install
-npm run shortcut</code></pre>
-You now have a <b>Draftroom</b> icon on your desktop.</li>
-</ol>
+<section id="setup">
+  <h2>Set up your PC</h2>
+  <p>Once only. Works on Windows 10 and 11.</p>
+  <ol class="steps">
+    <li>
+      <h3>Get Draftroom</h3>
+      <p>On its GitHub page press <b>Code</b>, then <b>Download ZIP</b>, and unzip it somewhere you will keep it. To open a terminal in that folder: click the address bar in File Explorer, type <code>powershell</code> and press <code>Enter</code>. After installing anything below, close the terminal and open a new one.</p>
+      <label class="done"><input type="checkbox" data-step="get">Done</label>
+    </li>
+    <li>
+      <h3>Install Node.js</h3>
+      <p>Get version 22.9 or newer from <a href="https://nodejs.org" target="_blank" rel="noopener">nodejs.org</a>.</p>
+      <label class="done"><input type="checkbox" data-step="node">Done</label>
+    </li>
+    <li>
+      <h3>Install Claude Code and sign in</h3>
+      <p>Follow the <a href="https://code.claude.com/docs/en/setup" target="_blank" rel="noopener">install page</a>. Then run this and type <code>/login</code> inside it. Draftroom uses your own plan: Claude Code needs a paid Claude plan or API credit.</p>
+      <div class="cmd"><pre>claude</pre><button type="button" class="copy">Copy</button></div>
+      <label class="done"><input type="checkbox" data-step="claude">Done</label>
+    </li>
+    <li>
+      <h3>Make the desktop icon</h3>
+      <p>Open a terminal in the Draftroom folder and run:</p>
+      <div class="cmd"><pre>npm install
+npm run shortcut</pre><button type="button" class="copy">Copy</button></div>
+      <p>If it says <b>running scripts is disabled</b>, type <code>npm.cmd</code> in place of <code>npm</code>.</p>
+      <label class="done"><input type="checkbox" data-step="shortcut">Done</label>
+    </li>
+  </ol>
+</section>
 
-<h2>Every day: start it</h2>
-<ol>
-<li>Double-click the <b>Draftroom</b> icon. The office opens.</li>
-<li>Click <b>Open desk</b> under the office picture. A terminal window opens: that is the Agency Head. Leave it open.</li>
-<li>The first time, that window asks whether you trust this folder. Say yes: it turns on the safety checks. It also asks before running the office's commands.</li>
-</ol>
+<section id="daily">
+  <h2>Open it</h2>
+  <p>Every day, two clicks.</p>
+  <ol class="steps">
+    <li>
+      <h3>Double-click the icon</h3>
+      <div class="shot desk"><figure><img src="draftroom.ico" alt="The Draftroom icon: a white D with an amber dot">Draftroom</figure><span>It starts in the background and opens the office.</span></div>
+    </li>
+    <li>
+      <h3>Open the desk</h3>
+      <div class="shot" role="img" aria-label="The status line in the office: no desk is open, next to the Open desk button"><div class="row"><span class="dot"></span>No desk is open, so messages wait.<span class="ui main end">Open desk</span></div></div>
+      <p>A terminal window opens: that is the <b>Agency Head</b>. Leave it open. The first time, it asks if you trust the folder. Say yes: that turns on the safety checks. It then asks to run the office's own commands, such as <code>node tools/desk-watch.mjs</code>. Allow them: until you do, the office still says no desk is open.</p>
+    </li>
+  </ol>
+</section>
 
-<h2>Your first job</h2>
-<ol>
-<li>Choose <b>New project</b>, give it a name and write what you need. For example: <i>Three taglines and a short About text for a neighbourhood bakery.</i></li>
-<li>Press <b>Send</b>. A new terminal window opens for the project. Watch the agents work in the office picture.</li>
-<li>When it appears under <b>Review</b>, read the draft and its score out of 10.</li>
-<li>Press <b>Approve</b> or <b>Reject</b>. Add a reason: the agent learns from it.</li>
-</ol>
-<p>Short questions do not need a project: choose <b>Quick question</b> and just ask.</p>
+<section id="job">
+  <h2>Your first job</h2>
+  <p>Try this one. It is small and quick.</p>
+  <ol class="steps">
+    <li>
+      <h3>Write the brief and press Send</h3>
+      <div class="shot" role="img" aria-label="The chat box with New project chosen">
+        <div class="row"><span class="ui field">Bakery website</span></div>
+        <div class="row"><span class="ui">New project ▾</span><span class="ui">Agency Head ▾</span><span class="ui field">Three taglines for a bakery</span><span class="ui main">Send</span></div>
+      </div>
+      <p>A second terminal window opens for the project. Watch the agents move in the office picture. For a short question, choose <b>Quick question</b> instead. If nothing moves, look at the terminal: it may be waiting for you to allow a command.</p>
+    </li>
+    <li>
+      <h3>Read it under Review</h3>
+      <div class="shot" role="img" aria-label="A review card with a score, Approve, Reject and a reason box">
+        <div class="row"><b>Bakery website</b><span class="score">8.6</span></div>
+        <div class="row">Three taglines and a short About text.</div>
+        <div class="row"><span class="ui main">Approve</span><span class="ui">Reject</span><span class="ui field">Reason</span></div>
+      </div>
+      <p>Add a reason: the agent learns from it.</p>
+    </li>
+  </ol>
+</section>
 
-<h2>Make it yours</h2>
-<ul>
-<li>Open <code>office.config.json</code> and set <code>studio</code> and <code>about</code>, then press <b>Restart</b>.</li>
-<li>Add folders nothing may open to <code>blockedFolders</code>.</li>
-<li>Click an agent in the office picture to choose its model and effort. Smaller models use less of your plan.</li>
-<li>Notion, Telegram, Figma and video tools are optional. See <code>README.md</code>.</li>
-</ul>
+<section id="phone">
+  <h2>Telegram: brief from your phone</h2>
+  <p>Optional. Send briefs and approve drafts while you are away.</p>
+  <ol class="steps">
+    <li>
+      <h3>Make a bot</h3>
+      <p>In Telegram open <a href="https://t.me/BotFather" target="_blank" rel="noopener">@BotFather</a>, send <code>/newbot</code> and follow it. Copy the token it gives you. Use a new bot: two programs on one bot take each other's messages.</p>
+    </li>
+    <li>
+      <h3>Put the token in your settings file</h3>
+      <p>In the Draftroom folder run this. It makes <code>.env</code> if you have none, then opens it.</p>
+      <div class="cmd"><pre>if (-not (Test-Path .env)) { Copy-Item .env.example .env }; notepad .env</pre><button type="button" class="copy">Copy</button></div>
+      <p>Paste the token after <code>TELEGRAM_BOT_TOKEN=</code> and save.</p>
+    </li>
+    <li>
+      <h3>Start the bot and get your ID</h3>
+      <div class="cmd"><pre>npm run telegram</pre><button type="button" class="copy">Copy</button></div>
+      <p>Send your bot any message. It answers with your ID:</p>
+      <div class="shot" role="img" aria-label="The bot replies with your Telegram ID"><div class="chat"><div class="me">Hello</div><div>Your Telegram id is 123456789. Put TELEGRAM_OWNER_ID=123456789 in .env and restart. Nothing is saved until then.</div></div></div>
+    </li>
+    <li>
+      <h3>Add your ID and start it again</h3>
+      <p>Put your number after <code>TELEGRAM_OWNER_ID=</code> and save. Press <code>Ctrl+C</code> in the bot window and run the command again. Keep that window open: the desktop icon does not start the bot. Then send <code>/menu</code> to get the buttons.</p>
+      <div class="shot" role="img" aria-label="A message passed to the Agency Head, and the bot's four menu buttons"><div class="chat"><div class="me">Write three post ideas for the bakery</div><div>📨 Passed to the Agency Head.</div><div class="keys"><span>📊 Status</span><span>🎓 Lessons</span><span>📦 Drafts</span><span>🔔 Alerts</span></div></div></div>
+      <p>Drafts arrive by themselves only with <b>🔔 Alerts</b> on; otherwise tap <b>📦 Drafts</b>. A link or screenshot goes to the Teacher: start the message with <code>/ask</code> to give it to the Agency Head.</p>
+      <label class="done"><input type="checkbox" data-step="telegram">Telegram works</label>
+    </li>
+  </ol>
+  <div class="tip"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>Keep the PC awake and the desk open: the desk is what answers. The bot only talks to your ID, and nothing is sent or bought because of a phone message.</span></div>
+</section>
 
-<h2>If something does not work</h2>
-<dl>
-<dt>"No desk is open"</dt>
-<dd>Click <b>Open desk</b>. Your message is kept.</dd>
-<dt>Sent, but no answer</dt>
-<dd>Look at the terminal window. It is probably waiting for you to allow a command.</dd>
-<dt>The terminal window says "Not logged in"</dt>
-<dd>Type <code>/login</code> in that window.</dd>
-<dt>The icon does nothing</dt>
-<dd>Open a terminal in the Draftroom folder, run <code>npm start</code> and read the message.</dd>
-<dt>You moved the folder</dt>
-<dd>Run <code>npm run shortcut</code> again.</dd>
-<dt>Stop Draftroom</dt>
-<dd>Close the terminal windows, then run <code>npm run stop</code>.</dd>
-</dl>
+<section id="boards">
+  <h2>Notion: leads and tasks</h2>
+  <p>Optional. Turns on the to-do list, the leads strip and the Clients page.</p>
+  <ol class="steps">
+    <li>
+      <h3>Make a connection</h3>
+      <p>Open <a href="https://app.notion.com/developers/connections" target="_blank" rel="noopener">Notion's connections page</a> and press <b>New connection</b>. Name it, choose <b>API token</b>, then <b>Create connection</b>. Copy the token from its <b>Configuration</b> tab. Only a workspace owner can do this.</p>
+    </li>
+    <li>
+      <h3>Make two databases</h3>
+      <p>Names and types must match exactly. Call the first <b>Tasks</b>:</p>
+      <div class="table"><table>
+        <tr><th>Field</th><th>Type</th><th>Options</th></tr>
+        <tr><td>Task</td><td>Title</td><td></td></tr>
+        <tr><td>Owner</td><td>Select</td><td>Claude, Me</td></tr>
+        <tr><td>Status</td><td>Status</td><td>To do, Doing, Blocked, Done, On hold</td></tr>
+        <tr><td>Needs my review</td><td>Checkbox</td><td></td></tr>
+        <tr><td>Done on</td><td>Date</td><td></td></tr>
+        <tr><td>Due</td><td>Date</td><td></td></tr>
+        <tr><td>Agent</td><td>Text</td><td></td></tr>
+        <tr><td>Output</td><td>URL</td><td></td></tr>
+        <tr><td>Notes</td><td>Text</td><td></td></tr>
+      </table></div>
+      <p>Call the second <b>Leads</b>:</p>
+      <div class="table"><table>
+        <tr><th>Field</th><th>Type</th><th>Options</th></tr>
+        <tr><td>Lead</td><td>Title</td><td></td></tr>
+        <tr><td>Stage</td><td>Status</td><td>New, Contacted, Call booked, Proposal sent, Won, Lost</td></tr>
+        <tr><td>Company</td><td>Text</td><td></td></tr>
+        <tr><td>Source</td><td>Select</td><td>Any you like</td></tr>
+        <tr><td>Link</td><td>URL</td><td></td></tr>
+        <tr><td>Need</td><td>Multi-select</td><td>Website, Product, Motion, Design</td></tr>
+        <tr><td>Deal value</td><td>Number</td><td></td></tr>
+        <tr><td>Email</td><td>Email</td><td></td></tr>
+        <tr><td>Notes</td><td>Text</td><td></td></tr>
+        <tr><td>Next step</td><td>Text</td><td></td></tr>
+        <tr><td>Next step date</td><td>Date</td><td></td></tr>
+      </table></div>
+    </li>
+    <li>
+      <h3>Let the connection in</h3>
+      <p>On each database open <b>•••</b>, then <b>Connections</b>, then <b>Add connection</b>, and pick yours.</p>
+    </li>
+    <li>
+      <h3>Copy the two IDs</h3>
+      <p>On each database open its settings, then <b>Manage data sources</b>, then <b>•••</b>, then <b>Copy data source ID</b>.</p>
+    </li>
+    <li>
+      <h3>Fill in your settings file</h3>
+      <div class="cmd"><pre>if (-not (Test-Path .env)) { Copy-Item .env.example .env }; notepad .env</pre><button type="button" class="copy">Copy</button></div>
+      <p>Put the token after <code>NOTION_TOKEN=</code> and the IDs after <code>NOTION_TASKS_DB=</code> and <code>NOTION_LEADS_DB=</code>. Save, then reload the office page.</p>
+      <label class="done"><input type="checkbox" data-step="notion">Notion works</label>
+    </li>
+  </ol>
+  <div class="tip"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span><code>.env</code> holds your keys. It stays on this PC: git ignores it, and agents are blocked from reading it.</span></div>
+</section>
+
+<section id="yours">
+  <h2>Make it yours</h2>
+  <p>Edit <code>office.config.json</code> in the Draftroom folder, then press <b>Restart</b>.</p>
+  <div class="table"><table>
+    <tr><th>Setting</th><th>What to put</th></tr>
+    <tr><td>studio</td><td>Your studio's name.</td></tr>
+    <tr><td>about</td><td>One line about what you do. Agents read it.</td></tr>
+    <tr><td>blockedFolders</td><td>Folders nothing may open, for example <code>["C:/Private"]</code>. Use forward slashes.</td></tr>
+    <tr><td>country</td><td>Two letters, for example DE. Used when searching for remote work.</td></tr>
+  </table></div>
+  <p>Click an agent in the office picture to set its model and effort. Smaller models use less of your plan.</p>
+</section>
+
+<section id="help">
+  <h2>Fix a problem</h2>
+  <p>Open the line that matches.</p>
+  <details><summary>It says "No desk is open"</summary><p>Click <b>Open desk</b>. Your message is kept.</p></details>
+  <details><summary>I sent a message and got no answer</summary><p>Look at the terminal window. It is probably waiting for you to allow a command.</p></details>
+  <details><summary>The terminal says "Not logged in"</summary><p>Type <code>/login</code> in that window.</p></details>
+  <details><summary>npm says "running scripts is disabled"</summary><p>Type <code>npm.cmd</code> in place of <code>npm</code>, for example <code>npm.cmd install</code>.</p></details>
+  <details><summary>The icon does nothing</summary><p>Try <a href="http://127.0.0.1:8780">127.0.0.1:8780</a> in your browser. If nothing is there, open a terminal in the Draftroom folder, run <code>npm start</code> and read the message.</p></details>
+  <details><summary>I moved the folder</summary><p>Run <code>npm run shortcut</code> again.</p></details>
+  <details><summary>The bot does not answer</summary><p>Check the bot window is still open and shows no error. Make sure no other program uses the same bot.</p></details>
+  <details><summary>Notion says it cannot find the database</summary><p>Add your connection under <b>Connections</b> on both databases, and check you copied the data source ID, not the page link.</p></details>
+  <details><summary>How do I stop Draftroom?</summary><p>Close the terminal windows, then run <code>npm run stop</code>.</p></details>
+</section>
+
+<footer><a href="/">Go to the office</a></footer>
 </main>
-<script>try { localStorage.setItem('guideSeen', '1'); } catch {}</script>
+</div>
+<script>
+try { localStorage.setItem('guideSeen', '1'); } catch {}
+if (location.protocol === 'file:') for (const a of document.querySelectorAll('a[href^="/"]')) a.href = 'http://127.0.0.1:8780' + a.getAttribute('href');
+for (const b of document.querySelectorAll('button.copy')) b.onclick = async () => {
+  try { await navigator.clipboard.writeText(b.previousElementSibling.textContent); b.textContent = 'Copied'; }
+  catch { b.textContent = 'Select it'; }
+  setTimeout(() => b.textContent = 'Copy', 1600);
+};
+for (const c of document.querySelectorAll('input[data-step]')) {
+  const key = 'guide-' + c.dataset.step;
+  try { c.checked = localStorage.getItem(key) === '1'; c.onchange = () => localStorage.setItem(key, c.checked ? '1' : '0'); } catch {}
+}
+const links = [...document.querySelectorAll('nav a[href^="#"]')], sections = links.map(a => document.querySelector(a.getAttribute('href')));
+const mark = () => {
+  const end = innerHeight + scrollY >= document.body.scrollHeight - 4;           // the last section can never reach the top
+  const now = end ? sections.at(-1) : sections.filter(s => s.getBoundingClientRect().top < 120).at(-1) || sections[0];
+  links.forEach((a, i) => sections[i] === now ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
+};
+addEventListener('scroll', mark, { passive: true }); mark();
+</script>
 </body>
 </html>

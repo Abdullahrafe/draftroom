@@ -281,6 +281,8 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'POST' && u.pathname === '/api/restart') {
       const broken = brokenPart(fileURLToPath(import.meta.url));
       if (broken) return json(res, 500, { error: `${broken} has a mistake, so the office was not restarted.` });
+      try { rebuild(); }                                              // office.config.json reaches the agents
+      catch { return json(res, 500, { error: 'The agents could not be built, so the office was not restarted. Check office.config.json.' }); }
       json(res, 200, { ok: true });
       return void setTimeout(restart, 200);                        // after the answer has left
     }

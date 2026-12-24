@@ -22,6 +22,8 @@ independent project. It is not made, endorsed or supported by Anthropic.
 
 ## Start
 
+New here? Download the ZIP, unzip it and double-click `web\guide.html` for the picture guide.
+
 ```powershell
 git clone https://github.com/Abdullahrafe/draftroom.git
 cd draftroom
@@ -49,14 +51,14 @@ Edit `office.config.json`:
 | Setting | What it does |
 |---|---|
 | `studio`, `about` | Your studio's name and one line about it. Agents use both. |
-| `blockedFolders` | Full paths that nothing may open or search. |
+| `blockedFolders` | Full paths that nothing may open or search, with forward slashes: `["C:/Private"]`. |
 | `protectedFolders` | Full paths that agents may never write to. |
 | `figmaConnectorIds` | Only if your Figma connector has an ID instead of the plugin name. |
 | `country` | Two-letter code, for example `DE`. The lead search then keeps remote contracts open to it. |
 | `ffmpeg`, `python` | Commands or full paths, for the video features. |
 
-Restart with `npm start` afterwards. Agents are described in `core/agency/`; `npm start` builds them into
-`.claude/agents/`.
+Press **Restart** on the office page afterwards. Agents are described in `core/agency/`; starting or restarting
+builds them into `.claude/agents/`.
 
 `research/kb/` is an empty knowledge base. Add your own findings and the agents will cite them
 (see `research/kb/README.md`).
@@ -72,10 +74,10 @@ Copy `.env.example` to `.env` and fill in only what you want. `.env` is never co
 
 ### Notion: leads board and to-do list
 
-Set `NOTION_TOKEN` (an internal integration), `NOTION_LEADS_DB` and `NOTION_TASKS_DB` (data source IDs), and share both
-databases with the integration. The field names must match exactly.
+Set `NOTION_TOKEN` (the API token of an internal connection), `NOTION_LEADS_DB` and `NOTION_TASKS_DB` (data source
+IDs), and add the connection to both databases. The field names must match exactly.
 
-**Tasks:** `Task` (title), `Owner` (select: `Claude`, `Me`), `Status` (status: `To do`, `Done`, `On hold`),
+**Tasks:** `Task` (title), `Owner` (select: `Claude`, `Me`), `Status` (status: `To do`, `Doing`, `Blocked`, `Done`, `On hold`),
 `Needs my review` (checkbox), `Done on` (date), `Due` (date), `Agent` (text), `Output` (URL), `Notes` (text).
 
 **Leads:** `Lead` (title), `Stage` (status: `New`, `Contacted`, `Call booked`, `Proposal sent`, `Won`, `Lost`),

@@ -16,7 +16,7 @@ if (!existsSync(INBOX)) writeFileSync(INBOX, '');
 const POS = own('desk-offset'), OWNER = own('desk-owner');
 const pos = existsSync(POS) ? readFileSync(POS, 'utf8').trim() : null, lost = pos !== null && !/^\d+$/.test(pos);
 if (lost) console.log('The reading position was damaged, so this desk starts at the newest message. Look in the page chat for a message without an answer.');
-let offset = pos !== null && !lost ? Number(pos) : ONLY && !lost ? 0 : statSync(INBOX).size, carry = '';   // picks up messages sent while no desk was open
+let offset = lost ? statSync(INBOX).size : Number(pos), carry = '';   // no position yet is 0: messages sent before the first desk are answered too
 if (pos === null || lost) saveText(POS, String(offset));                     // so messages sent after a first start are never skipped
 const me = String(process.pid) + '-' + Date.now(); writeFileSync(OWNER, me);                                   // the newest desk answers, so nothing is answered twice
 console.log('desk watching data/inbox.jsonl');
