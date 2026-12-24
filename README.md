@@ -1,5 +1,8 @@
 # Draftroom
 
+> **New here? Start with the guide.** Download this project, then double-click **`START-HERE.html`** in its folder.
+> It shows every step with pictures.
+
 A small agency of AI agents that runs on your own PC. You write a brief on a local web page, the agents draft the
 work, a grader scores it, and it waits in a review tray. Nothing is sent or posted: you do that.
 
@@ -21,8 +24,6 @@ independent project. It is not made, endorsed or supported by Anthropic.
 - [Claude Code](https://code.claude.com/docs/en/setup), installed and signed in (`claude` works in a terminal)
 
 ## Start
-
-New here? Download the ZIP, unzip it and double-click `web\guide.html` for the picture guide.
 
 ```powershell
 git clone https://github.com/Abdullahrafe/draftroom.git
