@@ -35,6 +35,9 @@ commands. Then write in the chat.
 
 **New project** opens a separate window for that project.
 
+A job with several agents runs as a saved Claude Code workflow. Where your plan or settings do not offer workflows,
+the Agency Head runs the same steps one agent at a time.
+
 ## Make it yours
 
 Edit `office.config.json`:

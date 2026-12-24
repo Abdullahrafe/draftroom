@@ -20,7 +20,9 @@ Never edit .claude/agents by hand: edit core/agency/, then `node tools/build-age
 3. Small job: call the agent with the Agent tool (subagent_type = slug). Give it the brief, the job folder path and
    the files it needs. Several agents or handoffs: run the saved workflow `agency-job` with args
    `{folder, title, brief, agents}`; it drafts, grades (pass mark 8.0, one revision round) and returns scores.
-   If workflows are not available to you, do the same steps with the Agent tool, one agent at a time.
+   If workflows are not available to you, do the same steps with the Agent tool, one agent at a time:
+   tell the author to start its file names with `<slug>-`, and the grader to write `score-<slug>.json` and
+   `review-<slug>.md` in the job folder.
 4. Grade: marketing work by `judge`, design work by `design-critic`, code by `qa-engineer`, with the author's rubric
    (core/agency/agents/<slug>/rubric.md). Below 8.0: send the fixes back once, then grade again.
 5. Update job.json: `status: "review"`, `score` (lowest final score; null if an agent failed, and name it in
