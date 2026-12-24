@@ -814,7 +814,7 @@ window.onDeskEvent = (ev) => {
   if (window.replaying && ev.ts <= cleared) return;
   if (ev.ev === 'Brief') { showFiles(bubble('you', ev.to && ev.to !== 'head' ? `To ${tagOf(ev.to)}: ${ev.text}` : ev.text, ev.project), ev.files); return; }
   if (ev.ev === 'Reply') { const b = bubble('head', '', ev.project); typeOut(b, ev.text, !window.replaying); deskMeta.textContent = ''; checkStatus(); return; }
-  if (ev.ev === 'DeskStatus') { deskMeta.textContent = ev.text; }
+  if (ev.ev === 'DeskStatus') { if (ev.waiting) checkStatus(); else deskMeta.textContent = ev.text; }   // a permission wait shows in the status line, and goes when answered
 };
 document.getElementById('chat').onsubmit = async e => {
   e.preventDefault();
@@ -844,7 +844,7 @@ function typeOut(el, text, animate){
 const deskBtn = document.getElementById('deskBtn');
 async function checkDesk(){
   let d; try { d = await (await fetch('/api/desk')).json(); } catch { return; }
-  deskBtn.hidden = d.alive;
+  deskBtn.hidden = d.alive || d.open;
   if (deskBtn.hidden) deskBtn.textContent = 'Open desk';
 }
 deskBtn.onclick = async () => { await fetch('/api/desk/open', {method:'POST', headers:{'Content-Type':'application/json'}, body:'{}'}); deskBtn.textContent = 'Opening the desk window…'; };
@@ -861,7 +861,7 @@ restartBtn.onclick = async () => {
     await new Promise(done => setTimeout(done, 500));
     const d = await fetch('/api/desk').then(x => x.json()).catch(() => null);
     if (!d) continue;
-    if (!d.alive) await post('/api/desk/open').catch(() => {});
+    if (!d.alive && !d.open) await post('/api/desk/open').catch(() => {});
     sessionStorage.setItem('restarted', new Date().toTimeString().slice(0, 5));
     return location.reload();
   }

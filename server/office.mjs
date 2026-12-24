@@ -60,9 +60,10 @@ async function leads() {
 // ---- the desk and project windows (tools/session.mjs) ---------------------------------------------
 const readJson = (f, d) => { try { return JSON.parse(readFileSync(f, 'utf8')); } catch { return d; } };
 const fresh = (file, ms) => { try { return Date.now() - Date.parse(readFileSync(path.join(DATA, file), 'utf8')) < ms; } catch { return false; } };
-const desk = () => ({ alive: fresh('desk-alive', 180000) });
+// alive: the desk is listening for messages. open: its window runs (tools/session.mjs), which starts a little earlier.
+const desk = () => ({ alive: fresh('desk-alive', 180000), open: fresh('alive-desk', 60000) });
 // Why nobody will read a message right now, or ''. A project has its own window, which follow() opens.
-const unread = project => project || desk().alive ? '' : 'No desk is open, so nobody has read this yet. Click "Open desk". Your message is kept.';
+const unread = project => project || desk().alive ? '' : desk().open ? 'The desk window is open but not listening yet. Your message is kept.' : 'No desk is open, so nobody has read this yet. Click "Open desk". Your message is kept.';
 // The status line under the chat: would a message get through now, and was the last one answered?
 const WHEN = ts => new Date(ts).toTimeString().slice(0, 5);
 const CHAT = ['Brief', 'Reply', 'DeskStatus'];
@@ -76,16 +77,26 @@ function unanswered(project) {
   const since = Date.parse(asked(project)[0]?.ts) || 0;
   return Date.now() - since < 6 * 36e5 ? since : 0;              // shortcut: older than 6 hours is not worth a warning
 }
+// A window that stopped at a permission question (tools/hooks/event.mjs), until that session does anything else.
+function asking() {
+  const waits = new Map();
+  for (const e of recent(300)) if (e.waiting) waits.set(e.session, e); else if (/^(PreToolUse|PostToolUse|Stop|UserPromptSubmit)$/.test(e.ev)) waits.delete(e.session);
+  const e = [...waits.values()].reverse().find(w => fresh('alive-' + (w.project || 'desk'), 60000));
+  return !e ? '' : e.project ? `The window for ${threads()[e.project]?.name || e.project}` : 'The desk window';
+}
 function status(project) {
   const p = project && Object.hasOwn(threads(), project) ? threads()[project] : null, name = p?.name || project;
   let level = 'ok', text;
   if (p && fresh('alive-' + project, 60000)) text = `${name}: its window is open.`;
   else if (p) { level = 'warn'; text = `${name}: its window is closed. Your next message opens it.`; }
   else if (desk().alive) text = 'The desk is open.';
+  else if (desk().open) { level = 'warn'; text = 'The desk window is open but not listening yet. If this stays, look at its terminal window.'; }
   else { level = 'bad'; text = 'No desk is open, so messages wait. Click "Open desk".'; }
   const since = level === 'ok' ? unanswered(p ? project : '') : 0, min = Math.floor((Date.now() - since) / 60000);
   if (since && min >= 2) { level = 'warn'; text = `No answer yet to your ${WHEN(since)} message (${min} min). Look at its terminal window: it may be busy, or waiting for a permission.`; }
   else if (since) text += ' Working on your message…';
+  const who = asking();
+  if (who) { level = 'warn'; text = `${who} is waiting for your OK. Answer the question in its terminal window.`; }
   return { level, text };
 }
 // OFFICE_NO_OPEN: tests only, nothing is opened on screen.

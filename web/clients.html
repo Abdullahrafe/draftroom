@@ -355,9 +355,9 @@ async function ask(text, l) {
 G.form.onsubmit = async e => { e.preventDefault(); const t = G.q.value.trim(); if (!t && !shot) return; if (await ask(t || 'Is this a good lead?')) G.q.value = ''; };
 G.q.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); G.form.requestSubmit(); } };
 G.quick.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b === G.quick.lastElementChild) return ask(b.textContent); G.q.value = b.textContent + '\n' + G.q.value; G.q.focus(); };
-async function desk() { let a = false; try { a = (await (await fetch('/api/desk')).json()).alive; } catch {}
-  G.desk.textContent = a ? 'Claude is here and answers live, usually within a minute.' : 'Claude is offline. Your questions wait until you open the desk. ';
-  if (!a) { const b = document.createElement('button'); b.textContent = 'Open desk'; b.onclick = async () => { await post('/api/desk/open', {}); G.desk.textContent = 'Opening the desk window…'; }; G.desk.append(b); } }
+async function desk() { let a = false, open = false; try { ({ alive: a, open } = await (await fetch('/api/desk')).json()); } catch {}
+  G.desk.textContent = a ? 'Claude is here and answers live, usually within a minute.' : open ? 'The desk window is open but not listening yet.' : 'Claude is offline. Your questions wait until you open the desk. ';
+  if (!a && !open) { const b = document.createElement('button'); b.textContent = 'Open desk'; b.onclick = async () => { await post('/api/desk/open', {}); G.desk.textContent = 'Opening the desk window…'; }; G.desk.append(b); } }
 
 /* floating window (Chrome and Edge): stays on top of LinkedIn and X */
 let pip = null;

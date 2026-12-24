@@ -24,8 +24,13 @@ export function summarize(i) {
   return t;
 }
 
-export function toEvent(i) {
+// window: 'desk' or a project slug, set by tools/session.mjs for the windows the office opens.
+export function toEvent(i, window = process.env.OFFICE_WINDOW) {
   if (i.hook_event_name === 'SubagentStop' && !i.agent_type) return null;   // the app sends one after a finished turn; it would look like the Agency Head working again
+  if (i.hook_event_name === 'Notification') {                               // the matcher in .claude/settings.json: permission_prompt only
+    if (!window) return null;
+    return { ts: new Date().toISOString(), ev: 'DeskStatus', agent: 'head', session: String(i.session_id || '').slice(0, 8), project: window === 'desk' ? '' : window, waiting: true, text: 'Waiting for your OK: answer the permission question in its terminal window.' };
+  }
   const e = { ts: new Date().toISOString(), ev: i.hook_event_name, agent: i.agent_type || 'head', id: i.agent_id || null, session: String(i.session_id || '').slice(0, 8) };
   if (i.tool_name) { e.tool = i.tool_name; e.label = summarize(i); }
   if (i.tool_name && /^(Write|Edit|MultiEdit)$/.test(i.tool_name)) e.file = String(i.tool_input?.file_path || '').replace(/\\/g, '/');
