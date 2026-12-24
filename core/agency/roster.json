@@ -1,0 +1,446 @@
+{
+  "_note": "Master roster for Draftroom. tools/build-agents.mjs turns this plus each agent folder into .claude/agents/*.md. Edit here, then run: node tools/build-agents.mjs",
+  "head": {
+    "name": "Agency Head",
+    "room": "strategy",
+    "desk": [
+      235,
+      110
+    ],
+    "look": "head"
+  },
+  "agents": [
+    {
+      "slug": "strategy",
+      "name": "Strategy + Positioning",
+      "tag": "Strategy",
+      "dept": "marketing",
+      "room": "strategy",
+      "desk": [
+        80,
+        110
+      ],
+      "model": "opus",
+      "effort": "high",
+      "status": "active",
+      "kb": [
+        "Positioning",
+        "Strategy",
+        "Offer/Lead Gen"
+      ],
+      "skills": [],
+      "look": "strat"
+    },
+    {
+      "slug": "client-hunter",
+      "name": "Client Hunter",
+      "tag": "Hunter",
+      "dept": "marketing",
+      "room": "growth",
+      "desk": [
+        390,
+        110
+      ],
+      "model": "sonnet",
+      "effort": "medium",
+      "status": "active",
+      "kb": [
+        "Sales/Proposal",
+        "Outbound",
+        "Offer/Lead Gen"
+      ],
+      "skills": [],
+      "look": "hunt"
+    },
+    {
+      "slug": "cold-outreacher",
+      "name": "Cold Outreacher",
+      "tag": "Cold outreach",
+      "dept": "marketing",
+      "room": "growth",
+      "desk": [
+        490,
+        110
+      ],
+      "model": "sonnet",
+      "effort": "low",
+      "status": "active",
+      "kb": [
+        "Outbound",
+        "Email"
+      ],
+      "skills": [],
+      "look": "cold"
+    },
+    {
+      "slug": "social-outreacher",
+      "name": "Social Media Outreacher",
+      "tag": "Social outreach",
+      "dept": "marketing",
+      "room": "growth",
+      "desk": [
+        590,
+        110
+      ],
+      "model": "sonnet",
+      "effort": "low",
+      "status": "active",
+      "kb": [
+        "Outbound",
+        "Content/Social"
+      ],
+      "skills": [],
+      "look": "soco"
+    },
+    {
+      "slug": "social-media-manager",
+      "name": "Social Media Manager",
+      "tag": "Social",
+      "dept": "marketing",
+      "room": "content",
+      "desk": [
+        740,
+        110
+      ],
+      "model": "sonnet",
+      "effort": "medium",
+      "status": "active",
+      "kb": [
+        "Content/Social"
+      ],
+      "skills": [],
+      "look": "smm"
+    },
+    {
+      "slug": "copywriter",
+      "name": "Copywriter",
+      "tag": "Copy",
+      "dept": "marketing",
+      "room": "content",
+      "desk": [
+        915,
+        110
+      ],
+      "model": "opus",
+      "effort": "medium",
+      "status": "active",
+      "kb": [
+        "Copywriter",
+        "CRO"
+      ],
+      "skills": [],
+      "look": "copy"
+    },
+    {
+      "slug": "seo-geo",
+      "name": "SEO / GEO",
+      "tag": "SEO/GEO",
+      "dept": "marketing",
+      "room": "search",
+      "desk": [
+        90,
+        460
+      ],
+      "model": "sonnet",
+      "effort": "medium",
+      "status": "active",
+      "kb": [
+        "SEO",
+        "GEO"
+      ],
+      "skills": [],
+      "look": "seo"
+    },
+    {
+      "slug": "ads",
+      "name": "Ads",
+      "tag": "Ads",
+      "dept": "marketing",
+      "room": "search",
+      "desk": [
+        235,
+        460
+      ],
+      "model": "sonnet",
+      "effort": "medium",
+      "status": "active",
+      "kb": [
+        "Ads",
+        "Analytics"
+      ],
+      "skills": [],
+      "look": "ads"
+    },
+    {
+      "slug": "email",
+      "name": "Email",
+      "tag": "Email",
+      "dept": "marketing",
+      "room": "search",
+      "desk": [
+        380,
+        460
+      ],
+      "model": "haiku",
+      "effort": "low",
+      "status": "active",
+      "kb": [
+        "Email"
+      ],
+      "skills": [],
+      "look": "email"
+    },
+    {
+      "slug": "judge",
+      "name": "Judge",
+      "tag": "Judge",
+      "dept": "marketing",
+      "room": "quality",
+      "desk": [
+        565,
+        460
+      ],
+      "model": "opus",
+      "effort": "high",
+      "status": "active",
+      "kb": [],
+      "skills": [],
+      "look": "judge",
+      "grader": true
+    },
+    {
+      "slug": "brand-reverse-engineer",
+      "name": "Brand Reverse Engineer",
+      "tag": "Brand RE",
+      "dept": "studio",
+      "room": "studio",
+      "desk": [
+        90,
+        760
+      ],
+      "model": "sonnet",
+      "effort": "high",
+      "status": "active",
+      "kb": [
+        "Positioning"
+      ],
+      "skills": [],
+      "look": "bre"
+    },
+    {
+      "slug": "web-designer",
+      "name": "Web Designer",
+      "tag": "Web",
+      "dept": "studio",
+      "room": "studio",
+      "desk": [
+        235,
+        760
+      ],
+      "model": "sonnet",
+      "effort": "high",
+      "status": "active",
+      "kb": [
+        "CRO",
+        "Copywriter"
+      ],
+      "skills": [],
+      "look": "web"
+    },
+    {
+      "slug": "image-maker",
+      "name": "Image Maker",
+      "tag": "Image",
+      "dept": "studio",
+      "room": "studio",
+      "desk": [
+        525,
+        760
+      ],
+      "model": "sonnet",
+      "effort": "medium",
+      "status": "active",
+      "kb": [],
+      "skills": [
+        "studio-image-gen"
+      ],
+      "look": "img"
+    },
+    {
+      "slug": "case-study-builder",
+      "name": "Case Study Builder",
+      "tag": "Case study",
+      "dept": "studio",
+      "room": "studio",
+      "desk": [
+        785,
+        760
+      ],
+      "model": "sonnet",
+      "effort": "medium",
+      "status": "active",
+      "kb": [
+        "Content/Social",
+        "Copywriter"
+      ],
+      "skills": [],
+      "look": "case"
+    },
+    {
+      "slug": "design-critic",
+      "name": "Design Critic",
+      "tag": "Critic",
+      "dept": "studio",
+      "room": "studio",
+      "desk": [
+        905,
+        760
+      ],
+      "model": "opus",
+      "effort": "high",
+      "status": "active",
+      "kb": [],
+      "skills": [],
+      "look": "critic",
+      "grader": true
+    },
+    {
+      "slug": "teacher",
+      "name": "Teacher",
+      "tag": "Teacher",
+      "dept": "marketing",
+      "room": "content",
+      "desk": [
+        828,
+        110
+      ],
+      "model": "sonnet",
+      "effort": "high",
+      "status": "active",
+      "kb": [],
+      "skills": [],
+      "look": "teach"
+    },
+    {
+      "slug": "shopify-developer",
+      "name": "Shopify Developer",
+      "tag": "Shopify",
+      "dept": "dev",
+      "room": "dev",
+      "desk": [
+        90,
+        1065
+      ],
+      "model": "sonnet",
+      "effort": "high",
+      "status": "active",
+      "kb": [
+        "Developer"
+      ],
+      "skills": [],
+      "look": "shop",
+      "bash": true
+    },
+    {
+      "slug": "wordpress-developer",
+      "name": "WordPress Developer",
+      "tag": "WordPress",
+      "dept": "dev",
+      "room": "dev",
+      "desk": [
+        255,
+        1065
+      ],
+      "model": "sonnet",
+      "effort": "high",
+      "status": "active",
+      "kb": [
+        "Developer"
+      ],
+      "skills": [],
+      "look": "wp",
+      "bash": true
+    },
+    {
+      "slug": "web-developer",
+      "name": "Web Developer",
+      "tag": "Custom web",
+      "dept": "dev",
+      "room": "dev",
+      "desk": [
+        420,
+        1065
+      ],
+      "model": "sonnet",
+      "effort": "high",
+      "status": "active",
+      "kb": [
+        "Developer"
+      ],
+      "skills": [],
+      "look": "code",
+      "bash": true
+    },
+    {
+      "slug": "framer-developer",
+      "name": "Framer Developer",
+      "tag": "Framer",
+      "dept": "dev",
+      "room": "dev",
+      "desk": [
+        585,
+        1065
+      ],
+      "model": "sonnet",
+      "effort": "high",
+      "status": "active",
+      "kb": [
+        "Developer"
+      ],
+      "skills": [],
+      "look": "frame",
+      "bash": true
+    },
+    {
+      "slug": "webflow-developer",
+      "name": "Webflow Developer",
+      "tag": "Webflow",
+      "dept": "dev",
+      "room": "dev",
+      "desk": [
+        750,
+        1065
+      ],
+      "model": "sonnet",
+      "effort": "high",
+      "status": "active",
+      "kb": [
+        "Developer"
+      ],
+      "skills": [],
+      "look": "flow",
+      "bash": true
+    },
+    {
+      "slug": "qa-engineer",
+      "name": "QA Engineer",
+      "tag": "QA",
+      "dept": "dev",
+      "room": "dev",
+      "desk": [
+        910,
+        1065
+      ],
+      "model": "sonnet",
+      "effort": "medium",
+      "status": "active",
+      "kb": [
+        "Developer"
+      ],
+      "skills": [],
+      "look": "qa",
+      "bash": true,
+      "grader": true
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "draftroom",
+  "version": "0.1.0",
+  "description": "A local office for a team of AI agents. Runs Claude Code.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.9" },
+  "scripts": {
+    "prestart": "node tools/build-agents.mjs",
+    "start": "node server/office.mjs",
+    "telegram": "node --env-file-if-exists=.env server/telegram-intake.mjs",
+    "build:agents": "node tools/build-agents.mjs",
+    "precheck": "node tools/build-agents.mjs",
+    "check": "node tools/hooks/guard.test.mjs && node server/safe-file.check.mjs && node server/preview.check.mjs && node server/phone.check.mjs && node server/telegram.check.mjs && node server/crm.check.mjs && node server/todo.check.mjs && node server/models.check.mjs && node tools/lead-feed.mjs --check && node tools/outreach-log.mjs --check && node tools/guide.mjs --check && node tools/teacher-prep.mjs --check && node tools/new-lessons.mjs --check && node tools/session.mjs check && node tools/check-level2.mjs"
+  }
+}

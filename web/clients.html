@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clients · Draftroom</title>
+<style>
+:root{
+  --deep:#0f0f10; --bg:#141415; --card:#19191b; --raised:#232325;
+  --line:rgba(237,237,237,.08); --line2:rgba(237,237,237,.16);
+  --t1:#ededed; --t2:#a1a1a6; --t3:#8c8c92; --accent:#e0a458; --pos:#4cc38a; --bad:#e5786d;
+  --ease:cubic-bezier(.22,1,.36,1);
+  --sans:"IBM Plex Sans","Segoe UI",system-ui,sans-serif; --mono:"IBM Plex Mono",Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--t1);font:14px/20px var(--sans)}
+[hidden]{display:none!important}
+header{display:flex;align-items:center;gap:24px;height:56px;padding:0 24px;border-bottom:1px solid var(--line)}
+header a{color:var(--t2);text-decoration:none}header a:hover{color:var(--t1)}
+.word{font-size:16px;font-weight:500}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 376px;gap:32px;max-width:1360px;margin:0 auto;padding:32px 24px 64px;align-items:start}
+.wrap.solo{grid-template-columns:minmax(0,960px)}
+h1{font-size:24px;line-height:32px;font-weight:500;margin:0 0 4px;letter-spacing:-.01em}
+h2{font-size:16px;line-height:24px;font-weight:500;margin:0 0 4px}
+h3{font-size:14px;line-height:20px;font-weight:500;margin:0}
+p{margin:0;color:var(--t2);max-width:68ch}
+.small{font-size:13px;color:var(--t3)}
+.num{font-variant-numeric:tabular-nums}
+a{color:var(--t1);text-underline-offset:3px;text-decoration-color:var(--line2)}
+button,.btn{font:inherit;display:inline-flex;align-items:center;justify-content:center;height:36px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--raised);color:var(--t1);cursor:pointer;text-decoration:none;white-space:nowrap;transition:background-color 160ms var(--ease),transform 120ms var(--ease)}
+button:hover,.btn:hover{background:#2c2c2f}button:active,.btn:active{transform:scale(.97)}
+button.primary,.btn.primary{background:var(--t1);color:var(--bg);border-color:transparent}button.primary:hover,.btn.primary:hover{background:#fff}
+button.plain{background:transparent;border-color:transparent;color:var(--t2)}button.plain:hover{color:var(--t1);background:var(--raised)}
+button:disabled{opacity:.45;cursor:default}
+input,textarea{font:inherit;color:var(--t1);background:var(--raised);border:1px solid var(--line);border-radius:8px;padding:8px 12px;width:100%}
+textarea{resize:vertical;min-height:88px}
+::placeholder{color:var(--t3)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+summary{cursor:pointer}
+
+.tabs{display:flex;gap:4px;margin:0 0 32px;border-bottom:1px solid var(--line)}
+.tabs button{border:0;border-radius:0;background:none;color:var(--t2);height:40px;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button[aria-selected=true]{color:var(--t1);border-color:var(--accent)}
+
+.todo{border-top:1px solid var(--line);padding:24px 0;display:grid;grid-template-columns:96px minmax(0,1fr);gap:16px}
+.todo:first-child{border-top:0;padding-top:0}
+.when{color:var(--t2);line-height:24px}.when.now{color:var(--accent)}
+.todo h2{margin:0}.todo .who{margin:0 0 8px;color:var(--t1)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;align-items:center}
+.empty{padding:24px;border:1px dashed var(--line2);border-radius:12px;color:var(--t2)}
+
+.board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}
+.col h3{display:flex;justify-content:space-between;color:var(--t2);font-weight:400;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.lead{display:block;width:100%;height:auto!important;text-align:left;white-space:normal;background:var(--card);padding:12px;margin-top:8px;overflow-wrap:anywhere}
+.lead span{display:block;font-size:13px;color:var(--t3)}
+.lead[aria-pressed=true]{border-color:var(--accent)}
+#detail{margin-top:32px;background:var(--card);border-radius:12px;padding:24px}
+
+.step{display:grid;grid-template-columns:32px minmax(0,1fr);gap:16px;padding-bottom:40px;position:relative}
+.step::before{content:"";position:absolute;left:15px;top:36px;bottom:4px;width:1px;background:var(--line2)}
+.step:last-of-type::before{display:none}
+.n{width:32px;height:32px;border-radius:50%;border:1px solid var(--line2);display:grid;place-items:center;font:13px var(--mono);color:var(--t2)}
+.step h2{line-height:32px;margin:0}
+.search{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.list{margin:12px 0 4px}.search p{font-size:13px;color:var(--t3);overflow-wrap:anywhere}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:12px}
+.ex{background:var(--card);border-radius:12px;padding:16px}.ex blockquote{margin:8px 0}.ex h3{display:flex;gap:8px;align-items:center}
+svg{width:16px;height:16px;flex:none;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.chk{border:0;border-top:1px solid var(--line);margin:0;padding:12px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:center}
+.chk legend{float:left;padding:0}.chk small{display:block;font-size:13px;color:var(--t3)}
+.seg{display:flex;background:var(--deep);border-radius:8px;padding:2px}
+.seg label{position:relative;padding:6px 12px;border-radius:6px;color:var(--t2)}
+.seg input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;margin:0}
+.seg label:has(:checked){background:#3a3a3e;color:var(--t1)}.seg label:has(:focus-visible){outline:2px solid var(--accent)}
+.score{display:flex;gap:16px;align-items:baseline;padding:16px 0;border-top:1px solid var(--line)}
+.score b{font-size:24px;line-height:32px;font-weight:500}
+.f{display:grid;grid-template-columns:1fr 1fr;gap:16px}.f label{color:var(--t2)}.f label>*{margin-top:4px;display:block}.f .w{grid-column:1/3}
+
+aside{position:sticky;top:24px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;height:calc(100vh - 48px);max-height:860px;min-height:440px}
+.gh{display:flex;justify-content:space-between;align-items:center;gap:8px}.gh h2{margin:0}
+.thread{flex:1;overflow:auto;display:flex;flex-direction:column;gap:8px;margin:12px 0}
+.next{margin-top:12px;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.next p{color:var(--t1)}.next .acts{margin-top:8px}
+.msg{background:var(--raised);border-radius:12px;padding:8px 12px;white-space:pre-wrap;overflow-wrap:anywhere;max-width:94%;align-self:flex-start}
+.msg.you{align-self:flex-end;background:#2e2a24}.live{color:var(--t3);font-size:13px;min-height:20px}
+.v{background:var(--raised);border-radius:12px;padding:16px;overflow-wrap:anywhere}
+.v .top{display:flex;justify-content:space-between;gap:12px;font-weight:500;font-size:16px;line-height:24px}
+.v ul{list-style:none;margin:12px 0;padding:0}.v li{display:grid;grid-template-columns:16px 1fr;gap:8px;padding:4px 0;color:var(--t2)}.v li svg{margin-top:2px}.v li b{font-weight:500;color:var(--t1)}
+.v textarea{background:var(--deep);min-height:112px;field-sizing:content;margin-top:12px}
+.ask{display:flex;flex-direction:column;gap:8px}.ask .row{display:flex;gap:8px;justify-content:space-between;align-items:center}
+.quick{display:flex;flex-wrap:wrap;gap:4px}.quick button{height:28px;font-size:13px;padding:0 8px;color:var(--t2)}
+.shot{display:flex;align-items:center;gap:8px;color:var(--t2);font-size:13px}.shot img{height:40px;border-radius:4px}
+body.pip{padding:0}body.pip aside{position:static;height:100vh;max-height:none;border:0;border-radius:0}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#313134;border:1px solid var(--line2);border-radius:8px;padding:12px 16px;width:max-content;max-width:min(480px,calc(100vw - 32px));z-index:9}
+#toast.bad{border-color:var(--bad)}
+@media(max-width:1000px){.wrap{grid-template-columns:minmax(0,1fr)}.wrap aside{position:static;height:auto;max-height:none}.wrap .thread{max-height:420px;min-height:80px}}
+@media(max-width:700px){
+  header{padding:0 16px}header .small{display:none}.wrap{padding:24px 16px 48px}
+  .todo{grid-template-columns:minmax(0,1fr);gap:4px}.board,.pair,.f,.chk{grid-template-columns:minmax(0,1fr)}.f .w{grid-column:auto}
+  .seg{justify-self:start}.step{grid-template-columns:minmax(0,1fr);gap:4px;padding-bottom:32px}.step::before{display:none}
+  .wrap button,.wrap .btn{height:44px}.wrap .quick button{height:36px}.seg label{padding:12px 16px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="word">Clients</div><a href="/">Back to the office</a><span class="small" style="margin-left:auto">Nothing is sent without you.</span></header>
+<div class="wrap">
+<main>
+  <div class="tabs" role="tablist" aria-label="Clients">
+    <button role="tab" id="t-today" aria-controls="today" aria-selected="true">Today</button>
+    <button role="tab" id="t-all" aria-controls="all" aria-selected="false">All leads</button>
+    <button role="tab" id="t-hunt" aria-controls="hunt" aria-selected="false">Find leads</button>
+  </div>
+
+  <section id="today" role="tabpanel" aria-labelledby="t-today">
+    <h1 id="todayHead">Loading your leads</h1><p id="todaySub" style="margin-bottom:32px"></p>
+    <div id="todos"></div>
+  </section>
+
+  <section id="all" role="tabpanel" aria-labelledby="t-all" hidden>
+    <h1>All leads</h1><p style="margin-bottom:24px">Click a lead to see what to do with it. Moving it here also moves it in Notion.</p>
+    <div class="board" id="board"></div>
+    <div id="detail" hidden></div>
+    <div style="margin-top:40px"><h2>Your numbers</h2><p class="num" id="report" style="white-space:pre-line"></p></div>
+  </section>
+
+  <section id="hunt" role="tabpanel" aria-labelledby="t-hunt" hidden>
+    <h1>Find leads with your guide</h1>
+    <p style="margin-bottom:32px">A lead is a person who may need a designer and could pay for one. Take about 20 minutes a day and aim for one or two good ones. Finding none on some days is normal.</p>
+
+    <div class="step"><div class="n">1</div><div>
+      <h2>Keep the guide next to you</h2>
+      <p>It floats over your other windows, so you can ask while you read LinkedIn or X.</p>
+      <div class="acts" style="margin-top:12px"><button id="float2">Float the guide</button></div>
+    </div></div>
+
+    <div class="step"><div class="n">2</div><div>
+      <h2>Open a search</h2>
+      <p>It opens in your browser, where you are signed in. Read only posts from the last few days. Old ones are already answered.</p>
+      <div class="list" id="searches"></div>
+      <button class="plain" id="more" style="margin-left:-12px">Show all searches</button>
+    </div></div>
+
+    <div class="step"><div class="n">3</div><div>
+      <h2>Know a good post from a bad one</h2>
+      <p>These two are made-up examples.</p>
+      <div class="pair">
+        <div class="ex"><h3><svg viewBox="0 0 16 16" stroke="#4cc38a" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5"/></svg>Good</h3><blockquote>"We launch our booking app in January and our landing page doesn't explain it. Can anyone recommend a web designer?"</blockquote><p>A real person, a clear problem and a date. Their profile shows they run the company.</p></div>
+        <div class="ex"><h3><svg viewBox="0 0 16 16" stroke="#e5786d" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>Skip</h3><blockquote>"Looking for a web designer? I build stunning websites. DM me!"</blockquote><p>This is another designer selling. Also skip full-time jobs, unpaid tests, and posts that already have 50 or more offers.</p></div>
+      </div>
+    </div></div>
+
+    <div class="step"><div class="n">4</div><div>
+      <h2>Paste it to your guide</h2>
+      <p>Copy the post with its link, or take a screenshot with Win+Shift+S and press Ctrl+V in the guide. Add their website if you see it. Claude checks them, gives a score out of 10, and writes your first message.</p>
+      <details style="margin-top:16px"><summary>Guide offline? Check it yourself</summary>
+        <p style="margin-top:8px">Open their profile and website first. If you can't see it, answer No.</p>
+        <form id="checks" class="list"></form>
+        <div class="score" aria-live="polite"><b class="num" id="total">0/10</b><p id="verdict">Answer all five.</p></div>
+        <form id="save" class="f">
+          <label>Person or company<input name="name" required maxlength="120" placeholder="Maria Lopez, Bookly"></label>
+          <label>Link to the post or profile<input name="link" type="url" required placeholder="https://"></label>
+          <label class="w">What they need<input name="need" required maxlength="200" placeholder="New landing page before the January launch"></label>
+          <label class="w">What they wrote (optional)<textarea name="post" maxlength="900"></textarea></label>
+          <div class="w"><button id="saveBtn" disabled>Save lead</button></div>
+        </form>
+      </details>
+    </div></div>
+
+    <div class="step"><div class="n">5</div><div>
+      <h2>Save it, then send the message yourself</h2>
+      <p>Read the message once and change what doesn't sound like you. On LinkedIn, send it as a note with your connection request, and keep requests under 10 a day. On X, send a direct message, or reply under the post if their messages are closed. If the post says how to contact them, do that instead.</p>
+      <p style="margin-top:12px">Then press "I sent it". Your guide tells you when to follow up.</p>
+    </div></div>
+  </section>
+</main>
+
+<aside aria-label="Guide">
+  <div class="gh"><h2>Your guide</h2><button class="plain" data-float>Float</button></div>
+  <p class="small" data-desk></p>
+  <div class="next" data-next></div>
+  <div class="thread" data-thread aria-live="polite"></div>
+  <div class="live" data-live role="status"></div>
+  <form class="ask">
+    <div class="quick"><button type="button">Is this a good lead?</button><button type="button">What do I say to this reply?</button><button type="button">What should I do now?</button></div>
+    <div class="shot" data-shot hidden></div>
+    <textarea aria-label="Ask your guide" placeholder="Paste a post, a link, a reply or a screenshot" maxlength="6000"></textarea>
+    <div class="row"><span class="small">Enter sends</span><button class="primary">Ask</button></div>
+  </form>
+</aside>
+</div>
+<div id="toast" role="status" hidden></div>
+
+<script type="module">
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const href = u => /^https?:\/\//i.test(u || '') ? esc(u) : '';
+const post = async (url, b) => { const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'That did not work. Try again.'); return j; };
+let toastT; const toast = (t, bad) => { const e = $('#toast'); e.textContent = t; e.className = bad ? 'bad' : ''; e.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => e.hidden = true, bad ? 8000 : 4000); };
+
+/* tabs */
+const TABS = ['today', 'all', 'hunt']; let tab = 'today';
+function show(t) { tab = t; for (const x of TABS) { $('#' + x).hidden = x !== t; $('#t-' + x).setAttribute('aria-selected', x === t); $('#t-' + x).tabIndex = x === t ? 0 : -1; } history.replaceState(0, '', '#tab-' + t); }
+TABS.forEach((t, i) => { $('#t-' + t).onclick = () => show(t); $('#t-' + t).onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { const n = TABS[(i + d + 3) % 3]; show(n); $('#t-' + n).focus(); } }; });
+show(TABS.find(t => location.hash.endsWith(t)) || 'today');
+
+/* leads */
+const LABEL = { sent: 'I sent it', followed: 'I followed up', replied: 'They replied', call: 'Call booked', proposal: 'I sent a price', won: 'We won it', lost: 'Close it', optout: 'They said no more messages', skip: 'Not a fit' };
+const ASK = { New: 'Write the first message to', Contacted: 'Write the next message to', 'Call booked': 'Help me prepare for the call with', 'Proposal sent': 'Write a short follow-up about my price to' };
+const when = d => d == null ? '' : d < 0 ? `${-d} ${d === -1 ? 'day' : 'days'} late` : d === 0 ? 'Today' : d === 1 ? 'Tomorrow' : `In ${d} days`;
+let V = { leads: [] }, sel = '', loaded = false;
+function card(l) {
+  const h = l.hint, answered = h.todo === 'Answer their reply';
+  return `<article class="todo" data-id="${esc(l.id)}"><div class="when ${h.due != null && h.due <= 0 ? 'now' : ''}">${when(h.due)}</div><div>
+    <h2>${esc(h.todo)}</h2><p class="who">${esc(l.lead)}${l.source && l.source !== 'Other' ? ', ' + esc(l.source) : ''}</p><p>${esc(h.why)}</p>
+    ${l.notes ? `<details style="margin-top:8px"><summary class="small">What we know</summary><p style="margin-top:4px;overflow-wrap:anywhere">${esc(l.notes)}</p></details>` : ''}
+    <div class="acts">${h.draft ? '<button class="primary" data-ask>Ask the guide to write it</button>' : ''}${h.acts.map(a => `<button data-act="${a}" class="${['lost', 'skip', 'optout'].includes(a) ? 'plain' : ''}">${a === 'followed' && answered ? 'I answered' : LABEL[a]}</button>`).join('')}</div>
+    <p class="small" style="margin-top:12px">${[href(l.link) && `<a href="${href(l.link)}" target="_blank" rel="noopener noreferrer">Open their page</a>`, `<a href="${href(l.url)}" target="_blank" rel="noopener noreferrer">Open in Notion</a>`].filter(Boolean).join(' &nbsp; ')}</p>
+  </div></article>`;
+}
+const openLeads = () => V.leads.filter(l => !['Won', 'Lost'].includes(l.stage)).sort((a, b) => (a.hint.due ?? 99) - (b.hint.due ?? 99));
+function draw() {
+  const open = openLeads(), now = open.filter(l => l.hint.due != null && l.hint.due <= 0).length, act = open.filter(l => !/^Wait/.test(l.hint.todo));
+  $('#todayHead').textContent = now ? `${now} ${now === 1 ? 'lead needs' : 'leads need'} you today` : act.length ? 'Nothing is urgent today' : 'You are up to date';
+  $('#todaySub').textContent = now ? 'Start at the top.' : act.length ? 'Do one of these now, then find a new lead.' : 'Use the time to find a new lead.';
+  $('#todos').innerHTML = open.map(card).join('') || '<div class="empty">No open leads yet. Find your first one with the guide.<div class="acts"><button class="primary" data-go>Find leads</button></div></div>';
+  $('#board').innerHTML = ['New', 'Contacted', 'Call booked', 'Proposal sent', 'Won'].map(s => { const ls = V.leads.filter(l => l.stage === s);
+    return `<div class="col"><h3>${s}<span class="num">${ls.length}</span></h3>${ls.map(l => `<button class="lead" data-sel="${esc(l.id)}" aria-pressed="${l.id === sel}">${esc(l.lead)}<span>${esc(l.hint.todo)}</span></button>`).join('')}</div>`; }).join('');
+  const d = V.leads.find(l => l.id === sel); $('#detail').hidden = !d; if (d) $('#detail').innerHTML = card(d);
+  const lost = V.leads.filter(l => l.stage === 'Lost').length;
+  $('#report').textContent = (/^Nothing/.test(V.report || '') ? 'Nothing sent yet. Your replies and wins will be counted here.' : V.report) + (lost ? `\n${lost} closed` : '');
+}
+async function load(fresh) {
+  try { const r = await fetch('/api/crm' + (fresh ? '?fresh' : '')), j = await r.json(); if (!r.ok) throw new Error(j.error); V = j; loaded = true; draw(); nextMove(); }
+  catch (e) { if (!loaded) { const off = /not set up/.test(e.message); $('#todayHead').textContent = off ? 'No leads board yet' : 'Your leads did not load'; $('#todaySub').textContent = off ? 'Connect Notion to keep leads here (see README). The guide on the right still checks posts for you.' : `Check the internet and reload the page. (${e.message})`; } }
+}
+async function move(id, action) { const r = await post('/api/crm/do', { id, action }); if (action === 'sent') { D.sent++; keep(); } await load(true); return r; }
+$('main').addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.go !== undefined) return show('hunt');
+  if (b.dataset.sel) { sel = sel === b.dataset.sel ? '' : b.dataset.sel; draw(); if (sel) $('#detail').scrollIntoView({ block: 'nearest' }); return; }
+  const l = V.leads.find(x => x.id === b.closest('[data-id]')?.dataset.id); if (!l) return;
+  if (b.dataset.act) {
+    b.closest('[data-id]').querySelectorAll('button').forEach(x => x.disabled = true);
+    try { const r = await move(l.id, b.dataset.act); toast(r.stage === 'Lost' ? `${l.lead} is closed` : `Saved. ${l.lead} is at ${r.stage}`); }
+    catch (err) { toast(err.message, true); draw(); }
+  }
+  if (b.dataset.ask !== undefined) ask(`${ASK[l.stage]} ${l.lead}.`, l);
+});
+
+/* searches */
+const li = q => 'https://www.linkedin.com/search/results/content/?datePosted=%22past-week%22&sortBy=%22date_posted%22&keywords=' + encodeURIComponent(q);
+const x = q => 'https://x.com/search?f=live&q=' + encodeURIComponent(q);
+const SEARCH = [
+  ['LinkedIn', 'People asking for a web designer', '"recommend a web designer"'],
+  ['X', 'People who need a landing page', '"need a landing page" -filter:replies lang:en'],
+  ['LinkedIn', 'Studios looking for freelance help', '"looking for a freelance" "motion designer"'],
+  ['LinkedIn', 'People looking for a Framer designer', '"looking for" "Framer designer"'],
+  ['X', 'Founders asking for a designer', '"looking for a designer" (website OR landing OR brand) -filter:replies lang:en'],
+  ['LinkedIn', 'Founders who just launched', '"we just launched" startup website'],
+  ['LinkedIn', 'People planning a new website', '"redesigning our website"'],
+  ['X', 'Founders asking for landing page feedback', '("roast my landing page" OR "feedback on my landing page") -filter:replies lang:en'],
+  ['X', 'People who need a launch video', '"launch video" (need OR "looking for") -filter:replies lang:en'],
+];
+const first = (Math.floor(Date.now() / 864e5) % 3) * 3; let allS = false;
+/* today's session: what they opened, checked, saved and sent. It decides the guide's next step and goes to Claude with each question. */
+const dayKey = () => 'clients-' + new Date().toLocaleDateString('en-CA');
+let KEY, D;
+function newDay() { KEY = dayKey(); D = { opened: [], checked: 0, skipped: 0, saved: 0, sent: 0, sinceSearch: 0 }; try { D = { ...D, ...JSON.parse(localStorage.getItem(KEY)) }; } catch {} }
+newDay();
+const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch {} nextMove(); };
+function opened([p, t]) { if (!D.opened.includes(p + ': ' + t)) D.opened.push(p + ': ' + t); D.sinceSearch = 0; keep(); }
+function searches() { $('#searches').innerHTML = (allS ? SEARCH : SEARCH.slice(first, first + 3)).map(([p, t, q]) => `<div class="search"><div><h3>${t}</h3><p>${p}: ${esc(q)}</p></div><a class="btn" target="_blank" rel="noopener noreferrer" href="${esc((p === 'X' ? x : li)(q))}">Open ${p}</a></div>`).join(''); document.querySelectorAll('#searches a').forEach((a, i) => a.onclick = () => opened((allS ? SEARCH : SEARCH.slice(first, first + 3))[i])); $('#more').textContent = allS ? 'Show only three' : 'Show all searches'; }
+$('#more').onclick = () => { allS = !allS; searches(); };
+
+/* check it yourself */
+const CHECK = [['Fresh reason', 'Is there a fresh reason?', 'They posted, launched or started hiring in the last 30 days.'], ['Money', 'Can they pay?', 'You see customers, prices, funding or a budget.'], ['Problem', 'Can you name the problem?', 'One clear thing on their page you would fix.'], ['Person', 'Can you reach the person who decides?', 'The founder or owner, with open messages or an email.'], ['Fit', 'Is it work you do?', 'Website, product screens, brand or motion, for about $500 to $3,000.']];
+$('#checks').innerHTML = CHECK.map(([, q, s], i) => `<fieldset class="chk"><legend>${q}<small>${s}</small></legend><div class="seg">${['No', 'Partly', 'Yes'].map((t, v) => `<label><input type="radio" name="c${i}" value="${v}">${t}</label>`).join('')}</div></fieldset>`).join('');
+const sum = s => s.reduce((a, b) => a + b, 0), word = t => t >= 7 ? 'Good lead' : t >= 5 ? 'Maybe' : 'Skip this one';
+const scores = () => [...new FormData($('#checks')).values()].map(Number);
+$('#checks').onchange = () => { const s = scores(), t = sum(s), done = s.length === 5; $('#total').textContent = t + '/10'; $('#verdict').textContent = done ? word(t) : `${5 - s.length} left to answer.`; $('#saveBtn').disabled = !done; $('#saveBtn').textContent = done && t < 7 ? 'Save anyway' : 'Save lead'; };
+$('#save').onsubmit = async e => { e.preventDefault(); const b = Object.fromEntries(new FormData(e.target)); $('#saveBtn').disabled = true;
+  try { await post('/api/crm/lead', { ...b, scores: scores() }); e.target.reset(); $('#checks').reset(); $('#checks').onchange(); await load(true); D.saved++; keep(); toast('Saved. It is on your Today list.'); }
+  catch (err) { toast(err.message, true); $('#saveBtn').disabled = false; } };
+
+/* guide: the desk window answers through data/events.jsonl. Elements are kept in G because
+   the panel can move into its own floating window, where document.querySelector no longer finds it. */
+const aside = $('aside'), g = s => aside.querySelector(s);
+const G = { desk: g('[data-desk]'), thread: g('[data-thread]'), live: g('[data-live]'), form: g('form'), q: g('textarea'), shot: g('[data-shot]'), float: g('[data-float]'), next: g('[data-next]'), quick: g('.quick') };
+const copy = async (t, el) => { const w = el.ownerDocument.defaultView; try { await w.navigator.clipboard.writeText(t); return true; } catch { return false; } };
+const add = n => { G.thread.append(n); G.thread.scrollTop = 1e6; };
+const say = (t, c = '') => { const d = document.createElement('div'); d.className = 'msg ' + c; d.textContent = t; add(d); };
+const ICON = ['<svg viewBox="0 0 16 16" stroke="#e5786d" role="img" aria-label="No"><path d="M4 4l8 8M12 4l-8 8"/></svg>', '<svg viewBox="0 0 16 16" stroke="#e0a458" role="img" aria-label="Partly"><path d="M3.5 8h9"/></svg>', '<svg viewBox="0 0 16 16" stroke="#4cc38a" role="img" aria-label="Yes"><path d="M3 8.5l3.2 3L13 4.5"/></svg>'];
+function verdict(v) {
+  const t = sum(v.scores), d = document.createElement('div'), old = V.leads.find(l => l.lead === v.name || (v.link && l.link === v.link)); d.className = 'v'; let id = old?.id, stage = old?.stage;
+  d.innerHTML = `<div class="top"><span>${word(t)}</span><span class="num">${t}/10</span></div><p>${esc(v.name)}${v.need ? ': ' + esc(v.need) : ''}</p>
+    <ul>${v.scores.map((n, i) => `<li>${ICON[n]}<span><b>${CHECK[i][0]}.</b> ${esc(v.reasons[i])}</span></li>`).join('')}</ul>${v.note ? `<p>${esc(v.note)}</p>` : ''}
+    ${v.message ? `<textarea aria-label="First message">${esc(v.message)}</textarea>` : ''}<div class="acts" style="margin-top:12px"></div>`;
+  const box = d.querySelector('.acts'), err = e => { G.live.textContent = e.message; };
+  const btn = (label, cls, fn) => { const b = document.createElement('button'); b.textContent = label; b.className = cls; b.onclick = async () => { b.disabled = true; try { await fn(b); } catch (e) { err(e); b.disabled = false; } }; box.append(b); };
+  const buttons = () => { box.textContent = '';
+    if (!id) btn(t >= 7 ? 'Save lead' : 'Save anyway', t >= 7 ? 'primary' : '', async () => { if (!v.link) throw new Error('I need the link to the post or profile first. Paste it here.'); id = (await post('/api/crm/lead', { ...v })).id; stage = 'New'; D.saved++; keep(); await load(true); buttons(); });
+    if (v.message) btn('Copy message', id && stage === 'New' ? 'primary' : '', async b => { const ta = d.querySelector('textarea'); if (await copy(ta.value, ta)) b.textContent = 'Copied'; else { ta.select(); b.textContent = 'Press Ctrl+C'; } setTimeout(() => { b.textContent = 'Copy message'; b.disabled = false; }, 2000); });
+    if (id && stage === 'New') btn('I sent it', '', async () => { await move(id, 'sent'); stage = 'Contacted'; buttons(); });
+    if (stage === 'Contacted') { const s = document.createElement('span'); s.className = 'small'; s.textContent = 'Sent. I will remind you on the Today tab in 4 days.'; box.append(s); } };
+  buttons(); add(d); G.thread.scrollTop = d.offsetTop - G.thread.offsetTop;   // start at the score
+}
+function newSearches(e) {
+  say(e.text || 'Try these searches.'); const d = document.createElement('div'); d.className = 'v';
+  d.innerHTML = e.searches.map(q => `<div class="search"><div><h3>${esc(q.what)}</h3><p>${q.site}: ${esc(q.query)}</p></div><a class="btn" target="_blank" rel="noopener noreferrer" href="${esc((q.site === 'X' ? x : li)(q.query))}">Open ${q.site}</a></div>`).join('');
+  d.querySelectorAll('a').forEach((a, i) => a.addEventListener('click', () => opened([e.searches[i].site, e.searches[i].what]))); add(d);
+}
+/* one next step, recalculated after everything they do */
+function nextMove() {
+  if (!loaded) return;
+  const late = openLeads().find(l => l.hint.due != null && l.hint.due <= 0 && !/^Wait/.test(l.hint.todo)), unsent = V.leads.find(l => l.stage === 'New' && l.hint.due != null && !/route apply/i.test(l.notes)), plan = SEARCH.slice(first, first + 3).find(([p, t]) => !D.opened.includes(p + ': ' + t));
+  let t, acts = [];
+  const go = (label, fn) => acts.push([label, fn]), open = s => go(`Open ${s[0]}`, () => { window.open((s[0] === 'X' ? x : li)(s[2]), '_blank', 'noopener'); opened(s); });
+  if (late) { t = `${late.hint.todo}: ${late.lead}.`; go('Write it for me', () => ask(`${ASK[late.stage]} ${late.lead}.`, late)); }
+  else if (D.saved >= 2 && D.sent < D.saved && unsent) { t = `Good, you saved ${D.saved} leads. Stop searching and send the message to ${unsent.lead}.`; go('Write it for me', () => ask(`${ASK.New} ${unsent.lead}.`, unsent)); }
+  else if (D.saved >= 2) t = 'You have enough new leads for today. Come back tomorrow.';
+  else if (D.sinceSearch >= 3) { t = `${D.sinceSearch} posts checked from this search and none was good. The search is the problem, not you.`; go('Give me better searches', () => ask('These searches bring bad posts. Give me better ones.')); }
+  else if (D.opened.length && D.sinceSearch === 0 && D.checked === 0) { t = 'Read the newest posts. Found one that might fit? Paste it here, or paste a screenshot.'; if (plan) open(plan); }
+  else if (plan) { t = `${D.opened.length ? 'Next search' : 'Start here'}: ${plan[1][0].toLowerCase() + plan[1].slice(1)}.`; open(plan); }
+  else { t = 'You opened all three searches. If nothing fits, I can make new ones from what you saw.'; go('Give me better searches', () => ask('I opened all searches for today. Give me new ones.')); }
+  G.next.innerHTML = `<p>${esc(t)}</p>${D.checked || D.saved || D.sent ? `<p class="small num" style="color:var(--t3)">Today: ${D.checked} checked, ${D.saved} saved, ${D.sent} sent</p>` : ''}<div class="acts"></div>`;
+  for (const [label, fn] of acts) { const b = document.createElement('button'); b.textContent = label; b.onclick = fn; G.next.querySelector('.acts').append(b); }
+}
+let waitT; const waiting = on => { clearTimeout(waitT); if (on) { G.live.textContent = 'Claude is reading it'; waitT = setTimeout(() => { G.live.textContent = 'This is taking longer than usual. Check that the Office desk is open in the Claude app.'; }, 180000); } else G.live.textContent = ''; };
+let shownTo = '';                                                   // time of the last guide message on screen
+const on = (e, live) => { if (e.ev !== 'Guide') return; if (e.who !== 'status') shownTo = e.ts; if (e.who === 'you') { say(e.text + (e.shot ? '\n(with a screenshot)' : ''), 'you'); } else if (e.who === 'status') { waiting(true); G.live.textContent = e.text; } else { waiting(false);
+    if (e.verdict) { verdict(e.verdict); if (live) { D.checked++; if (sum(e.verdict.scores) >= 7) D.sinceSearch = 0; else { D.skipped++; D.sinceSearch++; } keep(); } }
+    else if (e.searches) newSearches(e); else say(e.text); } };
+async function hello() {
+  const catchUp = async live => { try { for (const v of await (await fetch('/api/guide')).json()) if (v.ts > shownTo) on(v, live); } catch {} };
+  await catchUp(false); waiting(false);
+  if (!G.thread.childElementCount) say('Hi. Paste a post, a profile or a screenshot and I will check it, score it and write your message. The line above always shows your next step.');
+  nextMove();
+  const es = new EventSource('/events'); es.onmessage = e => on(JSON.parse(e.data), true);
+  es.addEventListener('recent', () => catchUp(true));                  // after a reconnect: what arrived meanwhile
+}
+let shot = '';
+function setShot(u) { shot = u; G.shot.hidden = !u; G.shot.innerHTML = u ? `<img alt="Your screenshot" src="${u}"><span>Screenshot added</span><button type="button" class="plain">Remove</button>` : ''; if (u) G.shot.querySelector('button').onclick = () => setShot(''); }
+G.q.addEventListener('paste', e => { const f = [...e.clipboardData.files].find(v => /^image\/(png|jpeg|webp)$/.test(v.type)); if (!f) return; e.preventDefault(); if (f.size > 5e6) { G.live.textContent = 'That picture is too big. Cut out a smaller part.'; return; } const r = new FileReader(); r.onload = () => setShot(r.result); r.readAsDataURL(f); });
+async function ask(text, l) {
+  try { await post('/api/guide', { text, shot, tab, today: { opened: D.opened, checked: D.checked, skipped: D.skipped, saved: D.saved, sent: D.sent }, lead: l && { id: l.id, lead: l.lead, stage: l.stage, link: l.link, email: l.email, notes: l.notes } }); setShot(''); waiting(true); desk(); return true; }
+  catch (e) { G.live.textContent = e.message; return false; }
+}
+G.form.onsubmit = async e => { e.preventDefault(); const t = G.q.value.trim(); if (!t && !shot) return; if (await ask(t || 'Is this a good lead?')) G.q.value = ''; };
+G.q.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); G.form.requestSubmit(); } };
+G.quick.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b === G.quick.lastElementChild) return ask(b.textContent); G.q.value = b.textContent + '\n' + G.q.value; G.q.focus(); };
+async function desk() { let a = false; try { a = (await (await fetch('/api/desk')).json()).alive; } catch {}
+  G.desk.textContent = a ? 'Claude is here and answers live, usually within a minute.' : 'Claude is offline. Your questions wait until you open the desk. ';
+  if (!a) { const b = document.createElement('button'); b.textContent = 'Open desk'; b.onclick = async () => { await post('/api/desk/open', {}); G.desk.textContent = 'Opening the desk window…'; }; G.desk.append(b); } }
+
+/* floating window (Chrome and Edge): stays on top of LinkedIn and X */
+let pip = null;
+async function float() {
+  if (pip) return pip.close();
+  if (!window.documentPictureInPicture) return toast('Floating works in Chrome and Edge. Here, keep this tab next to LinkedIn.', true);
+  try { pip = await documentPictureInPicture.requestWindow({ width: 400, height: 680 }); } catch (e) { return toast('The floating window did not open. Try again.', true); }
+  pip.document.head.append(document.querySelector('style').cloneNode(true)); pip.document.documentElement.lang = 'en'; pip.document.title = 'Your guide'; pip.document.body.className = 'pip'; pip.document.body.append(aside);
+  $('.wrap').classList.add('solo'); G.float.textContent = 'Put back'; $('#float2').textContent = 'Put the guide back'; G.thread.scrollTop = 1e6;
+  pip.addEventListener('pagehide', () => { $('.wrap').append(aside); $('.wrap').classList.remove('solo'); G.float.textContent = 'Float'; $('#float2').textContent = 'Float the guide'; pip = null; });
+}
+G.float.onclick = float; $('#float2').onclick = float;
+searches(); desk(); setInterval(desk, 30000); load().finally(hello); setInterval(() => { if (KEY !== dayKey()) { newDay(); load().then(nextMove); } else if (!document.hidden && !document.activeElement?.closest('#todos, #detail')) load(); }, 60000);
+</script>
+</body>
+</html>

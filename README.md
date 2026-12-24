@@ -1,0 +1,111 @@
+# Draftroom
+
+A small agency of AI agents that runs on your own PC. You write a brief on a local web page, the agents draft the
+work, a grader scores it, and it waits in a review tray. Nothing is sent or posted: you do that.
+
+Draftroom runs [Claude Code](https://code.claude.com/docs) on your computer, with your own sign-in. It is an
+independent project. It is not made, endorsed or supported by Anthropic.
+
+## What is in it
+
+- **Marketing:** strategy, client hunting, outreach drafts, social posts, copy, SEO/GEO, ads, email.
+- **Design:** brand study, web design, images, case studies (Figma optional).
+- **Development:** Shopify, WordPress, Framer, Webflow and custom sites, built and checked locally.
+- **Graders:** Judge, Design Critic and QA Engineer. Work below 8.0 out of 10 goes back once.
+- A live office page, a review tray, a clients page and an optional Telegram bot.
+
+## You need
+
+- Windows 10 or 11 (this first version opens Windows terminal windows)
+- [Node.js](https://nodejs.org) 22.9 or newer
+- [Claude Code](https://code.claude.com/docs/en/setup), installed and signed in (`claude` works in a terminal)
+
+## Start
+
+```powershell
+git clone https://github.com/Abdullahrafe/draftroom.git
+cd draftroom
+npm install
+npm start
+```
+
+Open <http://127.0.0.1:8780> and click **Open desk**. A terminal window starts Claude Code in this folder. The first
+time, it asks whether you trust the folder (this turns on the safety hooks) and asks permission for the office's
+commands. Then write in the chat.
+
+**New project** opens a separate window for that project.
+
+## Make it yours
+
+Edit `office.config.json`:
+
+| Setting | What it does |
+|---|---|
+| `studio`, `about` | Your studio's name and one line about it. Agents use both. |
+| `blockedFolders` | Full paths that nothing may open or search. |
+| `protectedFolders` | Full paths that agents may never write to. |
+| `figmaConnectorIds` | Only if your Figma connector has an ID instead of the plugin name. |
+| `country` | Two-letter code, for example `DE`. The lead search then keeps remote contracts open to it. |
+| `ffmpeg`, `python` | Commands or full paths, for the video features. |
+
+Restart with `npm start` afterwards. Agents are described in `core/agency/`; `npm start` builds them into
+`.claude/agents/`.
+
+`research/kb/` is an empty knowledge base. Add your own findings and the agents will cite them
+(see `research/kb/README.md`).
+
+## Usage and cost
+
+Every agent run uses your own Claude plan or API credit. A job with several agents and grading can use a lot. You can
+set a smaller model and effort per agent on the office page.
+
+## Optional features
+
+Copy `.env.example` to `.env` and fill in only what you want. `.env` is never committed.
+
+### Notion: leads board and to-do list
+
+Set `NOTION_TOKEN` (an internal integration), `NOTION_LEADS_DB` and `NOTION_TASKS_DB` (data source IDs), and share both
+databases with the integration. The field names must match exactly.
+
+**Tasks:** `Task` (title), `Owner` (select: `Claude`, `Me`), `Status` (status: `To do`, `Done`, `On hold`),
+`Needs my review` (checkbox), `Done on` (date), `Due` (date), `Agent` (text), `Output` (URL), `Notes` (text).
+
+**Leads:** `Lead` (title), `Stage` (status: `New`, `Contacted`, `Call booked`, `Proposal sent`, `Won`, `Lost`),
+`Company` (text), `Source` (select), `Link` (URL), `Need` (multi-select: `Website`, `Product`, `Motion`, `Design`),
+`Deal value` (number), `Email` (email), `Notes` (text), `Next step` (text), `Next step date` (date).
+
+### Telegram: brief from your phone
+
+Make a bot with @BotFather, set `TELEGRAM_BOT_TOKEN` and `TELEGRAM_OWNER_ID` (your numeric user ID), then run
+`npm run telegram`. The bot answers only that ID.
+
+### Figma: design agents
+
+Add a Figma connector to Claude Code. Without it the design agents deliver written specs and HTML mock-ups.
+
+### Video: dropped videos and the Teacher
+
+[ffmpeg](https://ffmpeg.org) on your PATH. The Teacher also uses [yt-dlp](https://github.com/yt-dlp/yt-dlp) and, for
+videos without captions, Python with `faster-whisper`. Follow the terms of the sites you study from.
+
+## Safety
+
+- A guard hook checks every tool call: agents cannot send, publish, deploy, read `.env` or write outside
+  `workspace/`.
+- The guard reads command text. It is a guard rail, **not a sandbox**. Review permission prompts.
+- The server listens on `127.0.0.1` only.
+- Draftroom never reads, stores or forwards your Claude sign-in. Do not use it to let other people use your
+  subscription.
+- Your work and data stay in `data/` and `workspace/`, which git ignores.
+
+## Check
+
+```powershell
+npm run check
+```
+
+## Licence
+
+MIT, see [LICENSE](LICENSE). The developer guides in `core/agency/dev-skills/` come from other projects and keep
+their own licences, see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
