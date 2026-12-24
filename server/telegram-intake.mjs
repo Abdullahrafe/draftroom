@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {phone} from './phone.mjs';
+import {beating, saveJson} from './safe-file.mjs';
 import {extractPostUrls, classify, fetchPost, isCutOff} from '../core/intake/telegram.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -16,6 +17,12 @@ const OWNER = process.env.TELEGRAM_OWNER_ID?.trim();
 
 if (!TOKEN) { console.error('TELEGRAM_BOT_TOKEN is not set in .env (see .env.example).'); process.exit(1); }
 fs.mkdirSync(MEDIA, {recursive: true});
+// One bot at a time (two would fight over the messages). The office page shows it is on from this file.
+const BEAT = path.join(ROOT, 'data', 'phone-bot.json');
+if (beating(BEAT)) { console.error('The phone bot is already running. npm run stop ends it.'); process.exit(1); }
+const beat = () => saveJson(BEAT, {pid: process.pid, at: new Date().toISOString()});
+beat(); setInterval(beat, 20000);
+process.on('SIGINT', () => { fs.rmSync(BEAT, {force: true}); process.exit(); });
 
 const TG = process.env.TELEGRAM_TEST_API || 'https://api.telegram.org'; // TELEGRAM_TEST_API: tests only, points at a mock. Leave it unset.
 const API = `${TG}/bot${TOKEN}`;

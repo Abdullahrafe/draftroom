@@ -6,6 +6,8 @@ import { fileURLToPath } from 'node:url';
 import { jobs, decide, updates, applyUpdate, rejectUpdate, roster, safeName, DELIV, UPDATES } from './decisions.mjs';
 import { picture } from './preview.mjs';
 import { saveJson, loadJson } from './safe-file.mjs';
+import { view as leadView } from './crm.mjs';
+import { view as todoView } from './todo.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const STATE = path.join(ROOT, 'data', 'inbox', 'phone.json');
@@ -59,9 +61,18 @@ export function statusText() {
     `Waiting for you: ${review} drafts, ${less} lessons`, `Office desk (chat): ${deskOn() ? 'open' : 'closed'}`,
     ...(week ? [`Weekly usage: ${week.percentUsed}% (checked ${ago(now - Date.parse(use.at))})`] : [])].join('\n'), 4000);
 }
+// What waits today, counted in code: no Claude usage. The Notion parts are left out when it is not set up.
+export async function daily() {
+  const n = (count, one, many) => count ? `${count} ${count === 1 ? one : many}` : '';
+  const count = async f => { try { return await f(); } catch { return 0; } };
+  const leads = await count(async () => (await leadView()).leads.filter(l => l.hint.acts.length && l.hint.due !== null && l.hint.due <= 0).length);
+  const tasks = await count(async () => (await todoView()).tasks.filter(t => t.group === 'now').length);
+  return [n(jobs().filter(j => j.status === 'review').length, 'draft to approve', 'drafts to approve'), n(leads, 'lead to follow up today', 'leads to follow up today'),
+    n(tasks, 'task due', 'tasks due'), n(updates().length, 'lesson waiting', 'lessons waiting')].filter(Boolean).join(', ');
+}
 export const HELP = `Talk to your agency here.
 
-The bot stays quiet: it only answers you. Use the menu buttons:
+The bot stays quiet: once a day it says what waits for you, otherwise it only answers. Use the menu buttons:
 📊 Status: who is working and on what
 🎓 Lessons and 📦 Drafts: show everything that waits for your OK
 🔔 Alerts: on = new lessons and drafts arrive by themselves
@@ -71,7 +82,7 @@ Type a message: it goes to the Agency Head, who answers here and hands work to t
 /teach: save an idea for the Teacher, for example "/teach short headlines work better"
 
 Links, screenshots and forwarded messages without a command go to the Teacher.
-To continue one project, reply to its message.`;
+To continue one project, or ask about one draft, reply to its message.`;
 
 const MENU = { reply_markup: { keyboard: [['📊 Status', '🎓 Lessons'], ['📦 Drafts', '🔔 Alerts']].map(r => r.map(text => ({ text }))), resize_keyboard: true, is_persistent: true } };
 
@@ -144,9 +155,10 @@ export function phone({ tg, sendPhoto, savePhoto, owner, log }) {
   async function onChat(m) {
     const text = String(m?.text || m?.caption || '').trim(), photo = m?.photo?.at(-1), [, cmd = '', rest = ''] = /^\/(\w+)(?:@\w+)?\s*([\s\S]*)$/.exec(text) || [];
     if (m.forward_origin || m.forward_date) return false;                               // forwarded text is somebody else's words: never an instruction
-    const project = s.threads[m.reply_to_message?.message_id] || '';
-    if (!text && !(photo && project)) return false;
-    if (photo && cmd !== 'ask' && !project) return false;                               // a plain screenshot is for the Teacher
+    const to = m.reply_to_message?.message_id, project = s.threads[to] || '';
+    const job = to && Object.values(s.cards).find(c => c.kind === 'job' && c.msg === to)?.ref;   // a reply to a draft's card
+    if (!text && !(photo && (project || job))) return false;
+    if (photo && cmd !== 'ask' && !project && !job) return false;                       // a plain screenshot is for the Teacher
     if (['start', 'help', 'menu'].includes(cmd)) { await say(HELP, MENU); return true; }
     if (text === '🎓 Lessons') { await showAll('update'); return true; }
     if (text === '📦 Drafts') { await showAll('job'); return true; }
@@ -154,14 +166,15 @@ export function phone({ tg, sendPhoto, savePhoto, owner, log }) {
       s.alerts = !s.alerts; if (s.alerts) s.told = []; save();                           // turned on: also announce what already waits
       await say(s.alerts ? '🔔 Alerts are on. New lessons and drafts arrive together with one sound, plus short job news.' : '🔕 Alerts are off. The bot only answers you.', MENU); return true;
     }
-    if (cmd === 'status' || text === '📊 Status') { await say(statusText()); return true; }
+    if (cmd === 'status' || text === '📊 Status') { const today = await daily(); await say(statusText() + (today ? `\n\nToday: ${today}` : '')); return true; }
     if (cmd === 'teach') { if (rest) return { teach: rest }; await say('Write the idea after /teach.'); return true; }
-    if (cmd !== 'ask' && !project && /https?:\/\//i.test(text)) return false;           // a shared link is for the Teacher
+    if (cmd !== 'ask' && !project && !job && /https?:\/\//i.test(text)) return false;   // a shared link is for the Teacher
     if (m.caption && !photo) { await say('I can only take pictures here, so I passed nothing on. Drop this file in the office page.'); return true; }
     const brief = (cmd === 'ask' ? rest : text) || (photo ? 'Look at this picture.' : '');
     if (!brief) { await say('Write your message after /ask.'); return true; }
     const msg = { id: Date.now().toString(36), ts: new Date().toISOString(), to: 'head', project, from: 'phone', text: brief.slice(0, 8000) };
     const shown = msg.text + (photo ? ' (with a picture)' : '');
+    if (job) msg.text += ` (about the draft in workspace/deliverables/${job}/)`;
     if (photo) try { msg.text += ` [files: ${path.join(ROOT, await savePhoto(photo))}]`; }
     catch (e) { log('photo failed:', e.message); await say('The picture did not arrive, so I passed nothing on. Please send it again.'); return true; }
     fs.appendFileSync(INBOX, JSON.stringify(msg) + '\n');
@@ -171,6 +184,12 @@ export function phone({ tg, sendPhoto, savePhoto, owner, log }) {
   }
 
   async function check() {
+    const day = new Date().toLocaleDateString('en-CA');
+    if (s.day !== day) {                                       // once a day, when the PC is on
+      const today = await daily();
+      if (today) await say(`Today: ${today}`, MENU);
+      s.day = day; save();                                     // only now: without a connection the next check tries again
+    }
     const ups = updates(), js = jobs(), known = new Set(open().map(c => c.ref));
     // decided on the PC: close the card here too
     for (const c of open()) {

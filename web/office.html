@@ -177,6 +177,7 @@ button.primary:hover{background:#ffffff}
   <header>
     <div class="word">Draftroom</div>
     <div class="meta mono" id="conn">127.0.0.1 · connecting</div>
+    <div class="meta mono" id="phoneBot" title="The Telegram bot. It starts with the desktop icon when a bot token is set."></div>
     <div class="hdr-r"><span class="meta">Nothing is sent or posted without you.</span><a href="/guide" style="color:var(--t1);text-underline-offset:3px">Guide</a><button type="button" id="restartBtn" title="Restart the office">Restart</button></div>
   </header>
 
@@ -845,6 +846,7 @@ const deskBtn = document.getElementById('deskBtn');
 async function checkDesk(){
   let d; try { d = await (await fetch('/api/desk')).json(); } catch { return; }
   deskBtn.hidden = d.alive || d.open;
+  document.getElementById('phoneBot').textContent = d.phone ? 'Phone bot on' : 'Phone bot off';
   if (deskBtn.hidden) deskBtn.textContent = 'Open desk';
 }
 deskBtn.onclick = async () => { await fetch('/api/desk/open', {method:'POST', headers:{'Content-Type':'application/json'}, body:'{}'}); deskBtn.textContent = 'Opening the desk window…'; };

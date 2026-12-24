@@ -13,7 +13,7 @@ import * as crm from './crm.mjs';
 import { preview, draftOf, stream, server as previews, PORT as PREVIEW_PORT } from './preview.mjs';
 import { safeName, roster, rebuild, jobs, decide, editDraft, notes, removeNote, updates, applyUpdate, rejectUpdate, DELIV } from './decisions.mjs';
 import { labels } from './models.mjs';
-import { saveJson, loadJson } from './safe-file.mjs';
+import { saveJson, loadJson, beating } from './safe-file.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PORT = Number(process.env.OFFICE_PORT || 8780);
@@ -61,7 +61,7 @@ async function leads() {
 const readJson = (f, d) => { try { return JSON.parse(readFileSync(f, 'utf8')); } catch { return d; } };
 const fresh = (file, ms) => { try { return Date.now() - Date.parse(readFileSync(path.join(DATA, file), 'utf8')) < ms; } catch { return false; } };
 // alive: the desk is listening for messages. open: its window runs (tools/session.mjs), which starts a little earlier.
-const desk = () => ({ alive: fresh('desk-alive', 180000), open: fresh('alive-desk', 60000) });
+const desk = () => ({ alive: fresh('desk-alive', 180000), open: fresh('alive-desk', 60000), phone: Boolean(beating(path.join(DATA, 'phone-bot.json'))) });
 // Why nobody will read a message right now, or ''. A project has its own window, which follow() opens.
 const unread = project => project || desk().alive ? '' : desk().open ? 'The desk window is open but not listening yet. Your message is kept.' : 'No desk is open, so nobody has read this yet. Click "Open desk". Your message is kept.';
 // The status line under the chat: would a message get through now, and was the last one answered?

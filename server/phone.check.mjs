@@ -7,8 +7,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const T = fs.mkdtempSync(path.join(os.tmpdir(), 'phone-check-'));
-for (const d of ['server', 'core']) fs.cpSync(path.join(ROOT, d), path.join(T, d), { recursive: true });
-fs.mkdirSync(path.join(T, 'tools')); for (const f of ['tools/build-agents.mjs', 'tools/config.mjs']) fs.copyFileSync(path.join(ROOT, f), path.join(T, f));
+for (const d of ['server', 'core', 'tools']) fs.cpSync(path.join(ROOT, d), path.join(T, d), { recursive: true });
 const w = (f, o) => { const p = path.join(T, f); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, typeof o === 'string' ? o : JSON.stringify(o)); };
 const r = f => fs.readFileSync(path.join(T, f), 'utf8');
 const lesson = n => w(`workspace/updates/lesson-${n}.json`, { kind: 'lesson', slug: 'ads', status: 'pending', title: `L${n}`, summary: 'Do this thing.', why: 'w', grade: 'CASE', exam_before: 7, exam_after: 8, item: 'm1', source: 'https://a.b' });
@@ -26,7 +25,8 @@ const tap = (data, from = 5, on) => d.onTap({ id: 'q', data, from: { id: from },
 try {
   const last = t => { const x = take(); return t ? x.filter(y => y.text?.includes(t)).at(-1) : x; };
   const btn = (c, a) => c.reply_markup.inline_keyboard.flat().find(b => b.callback_data.startsWith(a + ':')).callback_data;
-  await d.check(); assert.equal(last().length, 0, 'quiet by default');
+  await d.check(); assert.deepEqual(last().map(x => x.text), ['Today: 1 draft to approve, 3 lessons waiting'], 'the daily message');
+  await d.check(); assert.equal(last().length, 0, 'once a day, and otherwise quiet');
   await d.onChat({ text: '🎓 Lessons' }); const cards = take().filter(x => x.reply_markup?.inline_keyboard); assert.equal(cards.length, 3, 'all lessons at once'); const [c1, c2] = cards;
   await tap(btn(c1, 'a'), 6); assert.equal(last().length, 0, 'a stranger is ignored'); assert.match(r('workspace/updates/lesson-1.json'), /pending/);
   d = make();                                                                          // a restart keeps the cards
@@ -111,5 +111,9 @@ try {
   w('workspace/deliverables/odd/job.json', { title: 'Odd', status: 'review', agents: 'Ads' }); assert.deepEqual(jobs().find(j => j.folder === 'odd').agents, ['ads']);
   w('workspace/deliverables/odd/job.json', { title: 'Odd', status: 'review', agents: ['Ads', '../../..', 'nobody'] });
   await decide('odd', false, 'why'); assert.match(r('core/agency/agents/ads/lessons.md'), /rejected "Odd": why/); assert.ok(!fs.existsSync(path.join(T, 'lessons.md')));
+  // a reply to a draft's card goes to the Agency Head with that job's folder, a picture too
+  job('about', 'review'); await d.onChat({ text: '📦 Drafts' }); const card = last('about');
+  assert.equal(await d.onChat({ photo: [{ file_id: 'a' }], reply_to_message: { message_id: card.message_id } }), true);
+  assert.match(r('data/inbox.jsonl').trim().split('\n').at(-1), /Look at this picture\. \(about the draft in workspace\/deliverables\/about\/\) \[files: /);
   console.log('phone ok');
 } finally { fs.rmSync(T, { recursive: true, force: true }); }

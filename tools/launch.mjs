@@ -3,10 +3,11 @@
 //   node tools/launch.mjs --shortcut      put a Draftroom icon on the desktop
 //   node tools/launch.mjs --stop          stop the hidden server
 // --claude-config <folder>  use a Claude Code settings folder other than your default (kept in the shortcut).
-import { execFileSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { execFileSync, spawn } from 'node:child_process';
+import { existsSync, mkdirSync, openSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { beating } from '../server/safe-file.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const URL_ = `http://127.0.0.1:${Number(process.env.OFFICE_PORT || 8780)}`;
@@ -16,6 +17,7 @@ const health = () => fetch(URL_ + '/api/health', { signal: AbortSignal.timeout(1
 
 // Browsers whose open command matches can show a page as its own app window. Read by PowerShell and by --check.
 const APP_BROWSER = String.raw`^"([^"]+\\(msedge|chrome|brave)\.exe)"`;
+const BOT = path.join(ROOT, 'data', 'phone-bot.json');
 
 const args = process.argv.slice(2);
 const at = args.indexOf('--claude-config');
@@ -47,7 +49,9 @@ $s.Save()
 } else if (args.includes('--stop')) {
   const up = await health();
   if (up?.pid) process.kill(up.pid);
-  console.log(up ? 'Draftroom stopped.' : 'Draftroom was not running.');
+  const bot = beating(BOT);
+  if (bot) { process.kill(bot); rmSync(BOT, { force: true }); }
+  console.log(up || bot ? 'Draftroom stopped.' : 'Draftroom was not running.');
 } else {
   // The icon runs this in a minimised window, so a failure has to be a message box. The text goes by environment, not inside the command.
   const stop = why => {
@@ -63,6 +67,12 @@ $s.Save()
     for (let i = 0; i < 40 && !await health(); i++) await new Promise(r => setTimeout(r, 250));
   }
   if (!await health()) stop('Open a terminal in ' + ROOT + ' and run: npm start');
+  // The phone bot, hidden, when a bot token is set in .env. Without one it ends at once and says so in its log.
+  if (!beating(BOT)) {
+    mkdirSync(path.join(ROOT, 'data'), { recursive: true });
+    const log = openSync(path.join(ROOT, 'data', 'phone-bot.log'), 'w');
+    spawn(process.execPath, ['--env-file-if-exists=.env', path.join(ROOT, 'server', 'telegram-intake.mjs')], { cwd: ROOT, detached: true, windowsHide: true, stdio: ['ignore', log, log] }).unref();
+  }
   // Chrome, Edge and Brave can show a page as its own app window: use it if your default browser is one of them.
   powershell(`$id = (Get-ItemProperty 'HKCU:\\Software\\Microsoft\\Windows\\Shell\\Associations\\UrlAssociations\\http\\UserChoice' -ErrorAction SilentlyContinue).ProgId
 $cmd = (Get-ItemProperty "Registry::HKEY_CLASSES_ROOT\\$id\\shell\\open\\command" -ErrorAction SilentlyContinue).'(default)'

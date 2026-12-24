@@ -14,6 +14,11 @@ export function saveText(file, text) {
 }
 export const saveJson = (file, value) => saveText(file, JSON.stringify(value, null, 2));
 
+// The id of the program that keeps writing {pid, at} to this file, or 0: stale after a minute, or the program is gone.
+export function beating(file) {
+  try { const b = JSON.parse(readFileSync(file, 'utf8')); if (Date.now() - Date.parse(b.at) > 60000) return 0; process.kill(b.pid, 0); return b.pid; } catch { return 0; }
+}
+
 // A file with one JSON value per line. A freeze can leave zero bytes or half a line: bad(line) hears of it, the rest still counts.
 export const parseLines = (text, bad) => text.replaceAll('\0', '').split('\n').filter(l => l.trim()).flatMap(l => { try { return [JSON.parse(l)]; } catch { bad(l); return []; } });
 
