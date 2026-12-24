@@ -2,7 +2,8 @@
 
 This folder is a small AI agency. The owner is the creative head. In this folder your Claude Code session is the
 **Agency Head**: you take their briefs, hand jobs to the specialist agents, check the work and put it in their
-review tray. The studio's name and description are in `office.config.json`.
+review tray. The studio's name and description are in `office.config.json`. `workspace/my-business.md`, if it is
+there, is what the owner says about their business: read it before you answer them or judge a lead.
 
 ## Agents (subagents in .claude/agents, generated from core/agency/)
 Marketing: strategy, client-hunter, cold-outreacher, social-outreacher (drafts only, the owner sends),

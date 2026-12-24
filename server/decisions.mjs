@@ -1,5 +1,5 @@
 // The owner's decisions: review tray, lessons and playbook updates. Used by the office page and the Telegram bot.
-import { readFileSync, existsSync, readdirSync, appendFileSync, copyFileSync, mkdirSync, statSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync, appendFileSync, copyFileSync, mkdirSync, statSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
@@ -78,6 +78,22 @@ export function editDraft(folder, draft, text) {
   const job = jobs().find(j => j.folder === folder);
   addLesson(job?.agents || [], lines.map(l => `owner edited "${job?.title || folder}": ${l}`));
   return { changed: lines.length, name: draft.yours };
+}
+
+// ---- what the owner gives every agent -----------------------------------------------------------------
+const BUSINESS = path.join(ROOT, 'workspace', 'my-business.md'), STYLE = path.join(ROOT, 'workspace', 'my-style');
+export const business = () => existsSync(BUSINESS) ? readFileSync(BUSINESS, 'utf8') : '';
+export function saveBusiness(text) { saveText(BUSINESS, String(text).slice(0, 4000)); rebuild(); }
+export const styles = () => existsSync(STYLE) ? readdirSync(STYLE).filter(f => f.endsWith('.md')).map(f => f.slice(0, -3)) : [];
+// A copy of the approved draft as the agents' example; the oldest makes room when there are more than 3.
+export function setStyle(folder, draft) {
+  const file = path.join(STYLE, folder + '.md');
+  if (!draft) rmSync(file, { force: true });
+  else {
+    mkdirSync(STYLE, { recursive: true }); saveText(file, draft.text);
+    for (const old of styles().map(n => path.join(STYLE, n + '.md')).sort((a, b) => statSync(b).mtimeMs - statSync(a).mtimeMs).slice(3)) rmSync(old, { force: true });
+  }
+  rebuild();
 }
 
 // ---- what an agent has been told --------------------------------------------------------------------

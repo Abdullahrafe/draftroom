@@ -120,7 +120,9 @@ button.primary:hover{background:#ffffff}
 .editor textarea{color-scheme:dark;width:100%;height:240px;resize:vertical;padding:12px;line-height:20px;margin-bottom:8px}.editor .note{margin:8px 0}
 #allJobs,#notes details{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}#allJobs summary,#notes summary{font-size:12px;color:var(--t2);cursor:pointer}
 .row2{display:flex;align-items:flex-start;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:13px;overflow-wrap:anywhere}.row2>:first-child{flex:1;min-width:0}.row2 .meta{display:block}.row2 a{color:inherit;text-underline-offset:3px}
-.row2 button{height:24px;padding:0 8px;font-size:12px}#notes details>.row2:first-of-type{margin-top:8px}
+.row2 button{height:24px;padding:0 8px;font-size:12px}
+#bizText{width:100%;padding:8px;line-height:20px;resize:vertical;color-scheme:dark;margin-bottom:8px}#repList:not(:empty){margin-bottom:12px}
+#repAdd{display:flex;flex-wrap:wrap;gap:8px}#repAdd input{flex:1 0 100%;height:32px;padding:0 8px;min-width:0}#repAdd select{flex:1}#notes details>.row2:first-of-type{margin-top:8px}
 .acts input{flex:1;min-width:0;height:32px;padding:0 8px}
 .feed{max-height:248px;overflow:auto}
 .feed div{display:grid;grid-template-columns:48px 1fr;gap:8px;padding:6px 0;font-size:13px;color:var(--t2)}
@@ -233,12 +235,26 @@ button.primary:hover{background:#ffffff}
       <div class="note" id="archMsg" role="status" hidden></div>
     </div>
     <div class="card">
+      <h2>Every week</h2>
+      <div id="repList"></div>
+      <form id="repAdd"><input name="brief" maxlength="1000" placeholder="For example: 3 posts for our shop" aria-label="What to make every week" required><select name="day" aria-label="Day"><option value="1">Monday</option><option value="2">Tuesday</option><option value="3">Wednesday</option><option value="4">Thursday</option><option value="5">Friday</option><option value="6">Saturday</option><option value="0">Sunday</option></select><button>Add</button></form>
+      <div class="note" id="repMsg" role="status">The desk gets it that day. It waits while no desk is open, and skips a week if the last drafts still wait for your review.</div>
+    </div>
+    <div class="card">
+      <h2>My business</h2>
+      <textarea id="bizText" rows="5" maxlength="4000" placeholder="What you sell, who buys it, your prices, how you like to sound" aria-label="About my business"></textarea>
+      <div class="acts"><button type="button" id="bizSave">Save</button></div>
+      <div class="note" id="bizMsg" role="status">Every agent reads this from its next job.</div>
+    </div>
+    <div class="card">
       <h2>Activity</h2>
       <div class="feed" id="feed"></div>
     </div>
     <div class="card learn">
       <h2>Lessons <span class="meta mono" id="updCount">waiting for your OK</span></h2>
-      <div id="updates" style="max-height:620px;overflow:auto"><div class="empty">No lessons waiting. Share something with the Telegram bot and the Teacher studies it.</div></div>
+      <div id="updates" style="max-height:620px;overflow:auto"><div class="empty">No lessons waiting.</div></div>
+      <button type="button" id="studyBtn" style="margin-top:12px">Study what I shared</button>
+      <div class="note">Share links or screenshots with the Telegram bot first. The button asks the Agency Head to run the Teacher.</div>
       <div class="note" id="foot">Live: agents move from Claude Code hook events. Leads come from Notion.</div>
     </div>
   </aside>
@@ -550,11 +566,18 @@ const allJobs = document.getElementById('allJobs'); let allKey = '';
 const STATE = { working: 'working', review: 'waiting for you', approved: 'approved', rejected: 'rejected', unreadable: 'could not be read' };
 const dayOf = j => { const t = new Date(j.created || j.folder.slice(0, 10)); return isNaN(t) ? '' : t.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); };
 function drawAll(js) {
-  const key = JSON.stringify(js.map(j => [j.folder, j.title, j.status])); if (key === allKey) return; allKey = key;
+  const key = JSON.stringify(js.map(j => [j.folder, j.title, j.status, j.style])); if (key === allKey) return; allKey = key;
   allJobs.hidden = !js.length;
   allJobs.firstElementChild.textContent = `All jobs (${js.length})`;
-  allJobs.lastElementChild.innerHTML = js.slice(0, 30).map(j => `<div class="row2"><span><a href="/?job=${encodeURIComponent(j.folder)}" target="_blank" rel="noopener">${esc(j.title || j.folder)}</a><span class="meta">${esc([dayOf(j), STATE[j.status] || j.status].filter(Boolean).join(' · '))}</span></span></div>`).join('') + (js.length > 30 ? `<div class="empty">and ${js.length - 30} more in workspace/deliverables</div>` : '');
+  allJobs.lastElementChild.innerHTML = js.slice(0, 30).map(j => `<div class="row2"><span><a href="/?job=${encodeURIComponent(j.folder)}" target="_blank" rel="noopener">${esc(j.title || j.folder)}</a><span class="meta">${esc([dayOf(j), STATE[j.status] || j.status].filter(Boolean).join(' · '))}</span></span>${j.status === 'approved' && j.files.some(f => /\.(md|txt)$/i.test(f)) ? `<button type="button" data-style="${esc(j.folder)}" data-on="${j.style ? '' : '1'}">${j.style ? 'Stop using as style' : 'Use as my style'}</button>` : ''}</div>`).join('') + (js.length > 30 ? `<div class="empty">and ${js.length - 30} more in workspace/deliverables</div>` : '');
 }
+allJobs.onclick = async e => {
+  const b = e.target.closest('[data-style]'); if (!b) return;
+  b.disabled = true;
+  try { await post('/api/style', { folder: b.dataset.style, on: Boolean(b.dataset.on) }); log('You', b.dataset.on ? 'added a draft to your style examples (the newest 3 are kept)' : 'removed a style example'); }
+  catch (err) { log('You', err.message); b.disabled = false; }
+  loadJobs();
+};
 // After a rejection: the chat is ready with the redo request, unless they are already writing something.
 function redo(j, reason) {
   if (chatMsg.value.trim() || files.length) return;
@@ -591,7 +614,7 @@ async function loadUpdates(){
   const key = us.map(u => u.file).join(); if (key === updKey && us.length || typing(updEl)) return;
   updKey = key;
   updCount.textContent = us.length ? us.length + ' waiting for your OK' : '';
-  if (!us.length) { updEl.innerHTML = '<div class="empty">No lessons waiting. Share something with the Telegram bot and the Teacher studies it.</div>'; return; }
+  if (!us.length) { updEl.innerHTML = '<div class="empty">No lessons waiting.</div>'; return; }
   updEl.innerHTML = '';
   for (const u of us) {
     const d = document.createElement('div'); d.className = 'q'; const lesson = u.kind === 'lesson';
@@ -644,12 +667,15 @@ async function readGuide(id){
   catch { guides.set(id, { error: 'The guide did not open. Is the office running?' }); }
   drawTodo(todoView);
 }
+// A ready-written message for the desk: they only press Send.
+function prefill(text) { projSel.value = ''; drawProj(); chatTo.value = 'head'; chatMsg.value = text; chatMsg.scrollIntoView({ block: 'center' }); chatMsg.focus({ preventScroll: true }); }
+document.getElementById('studyBtn').onclick = () => prefill('Study what I shared with the Telegram bot: run the Teacher now.');
 todoBox.addEventListener('click', e => {
   const o = e.target.closest('[data-open]'), say = e.target.closest('[data-say]');
   if (o) { const id = o.dataset.open, isDaily = todoView.daily.some(d => d.id === id);
     if (todoOpen.delete(id)) { if (guides.get(id)?.error) guides.delete(id); } else { todoOpen.add(id); if (!isDaily && !guides.has(id)) readGuide(id); }
     drawTodo(todoView); todoBox.querySelector(`[data-open="${CSS.escape(id)}"]`)?.focus({ preventScroll: true }); }
-  if (say) { projSel.value = ''; drawProj(); chatTo.value = 'head'; chatMsg.value = say.dataset.say; chatMsg.scrollIntoView({ block: 'center' }); chatMsg.focus({ preventScroll: true }); }
+  if (say) prefill(say.dataset.say);
 });
 async function loadTodo(fresh){
   let r; try { r = await fetch('/api/todo' + (fresh ? '?fresh' : '')); } catch { return; }
@@ -686,6 +712,21 @@ async function loadLeads(){
   }).join('');
 }
 loadLeads(); setInterval(loadLeads, 60000);
+
+// My business, and the briefs that repeat every week
+const bizText = document.getElementById('bizText'), bizSave = document.getElementById('bizSave'), bizMsg = document.getElementById('bizMsg');
+fetch('/api/business').then(r => r.json()).then(j => { bizText.value = j.text; }).catch(() => {});
+bizSave.onclick = async () => {
+  bizSave.disabled = true;
+  try { await post('/api/business', { text: bizText.value }); bizMsg.textContent = 'Saved. Every agent reads it from its next job.'; } catch (e) { bizMsg.textContent = e.message; }
+  bizSave.disabled = false;
+};
+const repList = document.getElementById('repList'), repAdd = document.getElementById('repAdd'), repMsg = document.getElementById('repMsg');
+const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const drawRepeats = list => { repList.innerHTML = list.map(r => `<div class="row2"><span>${esc(r.brief)}<span class="meta">every ${DAYS[r.day]}</span></span><button type="button" data-stop="${esc(r.id)}">Stop</button></div>`).join(''); };
+fetch('/api/repeats').then(r => r.json()).then(drawRepeats).catch(() => {});
+repList.onclick = async e => { const b = e.target.closest('[data-stop]'); if (b) try { drawRepeats(await post('/api/repeats', { stop: b.dataset.stop })); } catch (err) { repMsg.textContent = err.message; } };
+repAdd.onsubmit = async e => { e.preventDefault(); try { drawRepeats(await post('/api/repeats', Object.fromEntries(new FormData(repAdd)))); repAdd.elements.brief.value = ''; } catch (err) { repMsg.textContent = err.message; } };
 
 // Model and effort
 const EFF = ['low','medium','high','xhigh','max'];

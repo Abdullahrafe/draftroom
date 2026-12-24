@@ -11,7 +11,8 @@ import { leadsByStage } from './notion.mjs';
 import * as todo from './todo.mjs';
 import * as crm from './crm.mjs';
 import { preview, draftOf, stream, server as previews, PORT as PREVIEW_PORT } from './preview.mjs';
-import { safeName, roster, rebuild, jobs, decide, editDraft, notes, removeNote, updates, applyUpdate, rejectUpdate, DELIV } from './decisions.mjs';
+import { safeName, roster, rebuild, jobs, decide, editDraft, notes, removeNote, business, saveBusiness, styles, setStyle, updates, applyUpdate, rejectUpdate, DELIV } from './decisions.mjs';
+import * as repeats from './repeats.mjs';
 import { labels } from './models.mjs';
 import { saveJson, loadJson, beating } from './safe-file.mjs';
 
@@ -230,6 +231,17 @@ async function chat(req, res) {
   json(res, 200, { ok: true, id: msg.id });
 }
 
+// Weekly briefs go in like a chat message, once a desk is there to take them.
+function weekly() {
+  if (!desk().alive) return;
+  repeats.run(jobs(), r => {
+    const ts = new Date().toISOString(), id = Date.now().toString(36), text = `Weekly job: ${r.brief}`;
+    appendFileSync(INBOX, JSON.stringify({ id, ts, to: 'head', project: '', text: `${text} (the owner set this to repeat: make the job and run it without asking, and put "repeat": "${r.id}" in its job.json)` }) + '\n');
+    appendFileSync(EVENTS, JSON.stringify({ ts, ev: 'Brief', agent: 'you', to: 'head', project: '', id, text }) + '\n');
+  }, r => note('', `Skipped this week's "${r.brief.slice(0, 60)}": the last one still waits for your review.`));
+}
+setInterval(() => { try { weekly(); } catch (e) { console.log('weekly briefs:', e.message); } }, 60000);
+
 // Live guide on the Clients page: same desk, but its own event type so answers do not also go to the phone.
 async function guide(req, res) {
   const b = await body(req, 8e6), id = Date.now().toString(36), text = String(b.text || '').trim().slice(0, 6000), l = b.lead;
@@ -284,7 +296,9 @@ const server = http.createServer(async (req, res) => {
     if (u.pathname === '/api/threads') return json(res, 200, threads());
     if (u.pathname === '/api/desk') return json(res, 200, desk());
     if (u.pathname === '/api/status') return json(res, 200, status(u.searchParams.get('project') || ''));
-    if (u.pathname === '/api/jobs') return json(res, 200, jobs().map(j => { if (j.status === 'review') try { j.view = preview(j.folder); } catch (e) { j.view = null; } return j; }));
+    if (u.pathname === '/api/jobs') { const mine = styles(); return json(res, 200, jobs().map(j => { if (j.status === 'review') try { j.view = preview(j.folder); } catch (e) { j.view = null; } j.style = mine.includes(j.folder); return j; })); }
+    if (req.method === 'GET' && u.pathname === '/api/business') return json(res, 200, { text: business() });
+    if (req.method === 'GET' && u.pathname === '/api/repeats') return json(res, 200, repeats.list());
     if (u.pathname === '/api/updates') return json(res, 200, updates());
     if (u.pathname === '/api/leads') return json(res, 200, await leads());
     if (req.method === 'GET' && u.pathname === '/api/crm') return json(res, 200, await crm.view(u.searchParams.has('fresh')));
@@ -331,6 +345,15 @@ const server = http.createServer(async (req, res) => {
       if (!String(b.text || '').trim()) return json(res, 400, { error: 'The box is empty, so nothing was saved.' });
       return json(res, 200, editDraft(b.folder, d, String(b.text)));
     }
+    if (req.method === 'POST' && u.pathname === '/api/business') { saveBusiness((await body(req)).text || ''); return json(res, 200, { ok: true }); }
+    if (req.method === 'POST' && u.pathname === '/api/style') {
+      const b = await body(req);
+      if (!safeName(b.folder)) return json(res, 400, { error: 'bad folder' });
+      const d = b.on ? draftOf(b.folder) : null;
+      if (b.on && !d) return json(res, 404, { error: 'This job has no text draft to copy the style from.' });
+      setStyle(b.folder, d); return json(res, 200, { ok: true });
+    }
+    if (req.method === 'POST' && u.pathname === '/api/repeats') { const b = await body(req); if (b.stop) repeats.remove(String(b.stop)); else repeats.add(b.day, b.brief); return json(res, 200, repeats.list()); }
     if (req.method === 'GET' && u.pathname === '/api/notes') return json(res, 200, notes(String(u.searchParams.get('slug') || '')));
     if (req.method === 'POST' && u.pathname === '/api/notes/remove') {
       const b = await body(req);

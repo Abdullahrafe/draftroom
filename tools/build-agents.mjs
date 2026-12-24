@@ -1,7 +1,7 @@
 // Builds .claude/agents/<slug>.md for every agent in core/agency/roster.json from its folder in
 // core/agency/agents/<slug>/ (job.md and playbook.md). Run after any edit: node tools/build-agents.mjs
 // The master copies live in core/ so Level 3 can reuse them; .claude/agents/ is generated output.
-import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { config, problem } from './config.mjs';
@@ -51,6 +51,14 @@ Write \`score-<author>.json\` in the job folder: {"score": <0-10, one decimal>, 
 Put the code in a folder \`${a.slug}-site/\` in the job folder (no node_modules in the file list) and write \`${a.slug}-handover.md\` beside it. Line 1 of the hand-over is "Decision: ..." (what the owner must decide). Then a 3-line summary: what it is, how to open it (the owner uses "Open the page" on the Review card, which shows the built page in dist/, out/ or reference/; add the command for QA), what is still missing. Then: what was tested with the real results, packages and licences, placeholders, the go-live checklist, what was not checked. End your reply with the file path and a two-line summary. If you get notes from the QA Engineer, fix the same code and list what changed at the top of the hand-over.` : `## Output
 Save your draft as markdown in the job folder you are given (one main file named after the deliverable, for example \`post-pack.md\`).${a.dept === 'studio' ? ' Put the full Figma link of every finished frame in it, and save one picture of the result as \`preview.png\` in the job folder when a tool can save it: the owner sees both on the Review card.' : ''} Start it with a 3-line summary: what it is, who it is for, which knowledge-base entries it relies on. End your reply with the file path and a two-line summary. If you get notes from the ${GRADER[a.dept]}, revise the same file and list what changed at the top.`;
 
+// What the owner gave on the office page, for every agent: their business, and up to 3 drafts marked "my style".
+function owner() {
+  const about = read(path.join(ROOT, 'workspace/my-business.md')), dir = path.join(ROOT, 'workspace/my-style');
+  const style = (existsSync(dir) ? readdirSync(dir).filter(f => f.endsWith('.md')) : []).slice(0, 3).map(f => read(path.join(dir, f)).slice(0, 4000));
+  return [about ? `## About the business (the owner's words)\n${about}` : '',
+    style.length ? `## The owner's style\nDrafts they approved and marked as their style. Match the voice and length; never copy their facts into new work.\n\n${style.join('\n\n---\n\n')}` : ''];
+}
+
 export function build(a) {
   const dir = path.join(ROOT, 'core/agency/agents', a.slug);
   const job = read(path.join(dir, 'job.md'));
@@ -70,6 +78,7 @@ export function build(a) {
   const body = [
     `# ${a.name}`,
     `You are the ${a.name} in Draftroom, the agency of ${STUDIO_NAME} (${config.about || 'a small studio'}). The owner is the creative head and has the final say on quality, taste and anything that leaves the studio.${a.status === 'hold' ? '\n\n**Status: On hold in Agency OS. Do not do any work; reply that you are on hold.**' : ''}`,
+    ...owner(),
     job || '_Job card not written yet._',
     RULES(a),
     CONTRACT(a),
