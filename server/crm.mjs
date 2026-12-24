@@ -25,7 +25,8 @@ export const ACTIONS = {
 // Plain words for someone new to selling: what to do, why, and which buttons fit. due: days from today, below 0 is late.
 export function hint(l, log, now = Date.now()) {
   if (l.stage !== 'Lost' && optedOut([l.lead, l.company], site(l), log)) return { due: null, todo: 'Do not contact: they opted out', why: 'They asked for no more messages. Close this one and do not write again.', acts: l.stage === 'New' ? ['skip'] : l.stage === 'Won' ? [] : ['lost'] };
-  const mine = log.filter(x => x.lead.toLowerCase() === person(l).toLowerCase()), last = mine.at(-1), sent = mine.filter(x => x.result === 'sent').length;
+  const mine = log.filter(x => x.lead.toLowerCase() === person(l).toLowerCase()), last = mine.at(-1);
+  const sent = mine.slice(mine.findLastIndex(x => ['reply', 'positive'].includes(x.result)) + 1).filter(x => x.result === 'sent').length;   // messages they have not answered
   const today = Date.parse(iso(now)), from = (d, n) => Math.round((Date.parse(iso(Date.parse(d) + n * DAY)) - today) / DAY);
   const due = l.nextDate ? Math.round((Date.parse(l.nextDate.slice(0, 10)) - today) / DAY) : null;
   if (l.stage === 'New') {

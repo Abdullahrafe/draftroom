@@ -12,6 +12,7 @@ assert.equal(hint(L('Contacted', { nextDate: d(-2) }), [sent, sent], now).due, -
 assert.match(hint(L('Contacted', { nextDate: d(0) }), [sent, sent], now).todo, /last/);
 assert.match(hint(L('Contacted', { nextDate: d(0) }), [sent, sent, sent], now).todo, /Close/);
 assert.match(hint(L('Contacted', { nextDate: d(0) }), [sent, reply], now).todo, /Answer/);
+assert.match(hint(L('Contacted', { nextDate: d(0) }), [sent, sent, reply, sent], now).todo, /^Send a follow-up/, 'someone who answered is not closed');
 for (const s of ['New', 'Contacted', 'Call booked', 'Proposal sent', 'Won', 'Lost']) for (const a of hint(L(s), [sent], now).acts) assert.ok(ACTIONS[a].from.includes(s), `${a} must work at ${s}`);
 for (const a of hint(L('Contacted'), [sent, reply], now).acts) assert.ok(ACTIONS[a].from.includes('Contacted'));
 for (const s of ['New', 'Contacted', 'Call booked', 'Proposal sent', 'Won']) { const h = hint(L(s), [sent, { lead: 'acme', result: 'optout' }], now); assert.match(h.todo, /Do not contact/); assert.ok(!h.draft); for (const a of h.acts) assert.ok(ACTIONS[a].from.includes(s)); }

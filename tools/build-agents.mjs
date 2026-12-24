@@ -4,7 +4,7 @@
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { config } from './config.mjs';
+import { config, problem } from './config.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const roster = JSON.parse(readFileSync(path.join(ROOT, 'core/agency/roster.json'), 'utf8'));
@@ -84,6 +84,7 @@ export function build(a) {
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
+  if (problem) { console.error('office.config.json ' + problem); process.exit(1); }   // start and Restart show this
   const out = roster.agents.map(build);
   for (const o of out) console.log(o.slug.padEnd(24), o.bytes, 'bytes');
 }

@@ -208,6 +208,8 @@ show(TABS.find(t => location.hash.endsWith(t)) || 'today');
 
 /* leads */
 const LABEL = { sent: 'I sent it', followed: 'I followed up', replied: 'They replied', call: 'Call booked', proposal: 'I sent a price', won: 'We won it', lost: 'Close it', optout: 'They said no more messages', skip: 'Not a fit' };
+/* these cannot be undone on this page, so they ask first */
+const SURE = { won: 'Mark {} as won?', lost: 'Close {}? To open it again you change it in Notion.', skip: 'Drop {} as not a fit?', optout: 'Stop all messages to {}? This is for good: they are never contacted or added again.' };
 const ASK = { New: 'Write the first message to', Contacted: 'Write the next message to', 'Call booked': 'Help me prepare for the call with', 'Proposal sent': 'Write a short follow-up about my price to' };
 const when = d => d == null ? '' : d < 0 ? `${-d} ${d === -1 ? 'day' : 'days'} late` : d === 0 ? 'Today' : d === 1 ? 'Tomorrow' : `In ${d} days`;
 let V = { leads: [] }, sel = '', loaded = false;
@@ -243,6 +245,8 @@ $('main').addEventListener('click', async e => {
   if (b.dataset.sel) { sel = sel === b.dataset.sel ? '' : b.dataset.sel; draw(); if (sel) $('#detail').scrollIntoView({ block: 'nearest' }); return; }
   const l = V.leads.find(x => x.id === b.closest('[data-id]')?.dataset.id); if (!l) return;
   if (b.dataset.act) {
+    const sure = SURE[b.dataset.act];
+    if (sure && !confirm(sure.replace('{}', l.lead))) return;
     b.closest('[data-id]').querySelectorAll('button').forEach(x => x.disabled = true);
     try { const r = await move(l.id, b.dataset.act); toast(r.stage === 'Lost' ? `${l.lead} is closed` : `Saved. ${l.lead} is at ${r.stage}`); }
     catch (err) { toast(err.message, true); draw(); }

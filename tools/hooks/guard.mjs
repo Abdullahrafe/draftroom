@@ -4,6 +4,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { readConfig } from '../config.mjs';
 
 const ROOT = process.env.GUARD_ROOT || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');   // env: tests only
 let BY = null;                                               // null: the roster cannot be read, so no agent may run
@@ -13,13 +14,8 @@ const norm = p => String(p || '').replace(/\\/g, '/').replace(/\/+/g, '/').toLow
 const ROOTN = norm(ROOT);
 const WORKSPACE = ROOTN + '/workspace/';
 // Folders from office.config.json. blockedFolders: nobody reads or writes them. protectedFolders: agents never write there.
-// A settings file that exists but cannot be read stops the agents, so a typo never silently drops a block.
-let CONFIG = {};
-try { CONFIG = JSON.parse(readFileSync(process.env.GUARD_CONFIG || path.join(ROOT, 'office.config.json'), 'utf8')); }
-catch (e) { if (e.code !== 'ENOENT') BY = null; }
-// A misspelled name would drop its block without a word, so an unknown one stops the agents too.
-const KNOWN = ['studio', 'about', 'blockedFolders', 'protectedFolders', 'figmaConnectorIds', 'country', 'ffmpeg', 'python', 'chrome'];
-if (Object.keys(CONFIG).some(k => !KNOWN.includes(k))) BY = null;
+// A broken file or a misspelled name would drop a block without a word, so then no file or shell tool runs at all.
+const { config: CONFIG, problem: PROBLEM } = readConfig(process.env.GUARD_CONFIG || path.join(ROOT, 'office.config.json'));
 const folders = list => [list || []].flat().map(x => norm(x).replace(/\/$/, '')).filter(Boolean);   // one folder may come without [ ]
 const BLOCKED = folders(CONFIG.blockedFolders), PROTECTED = folders(CONFIG.protectedFolders);
 const literal = t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -179,7 +175,9 @@ export function decide(input) {
   const swept = /^(Bash|PowerShell)$/.test(tool) ? commands.flatMap(c => (BLOCKED.length ? BLOCKED : ['\0']).map(b => sweeps(c, b))).find(Boolean) : '';
   if (swept === 'vw') return 'That search would include a blocked folder. Name one project folder.';
   if (swept) return 'That search would show .env. Name a folder (server, tools, workspace), or add --include=*.mjs.';
-  if (!BY && who) return 'core/agency/roster.json or office.config.json cannot be read (or office.config.json has a setting name the office does not know), so no agent may run until it is repaired.';
+  if (PROBLEM && /^(Read|Glob|Grep|Write|Edit|MultiEdit|NotebookEdit|Bash|PowerShell)$/.test(tool) && !(!who && p === ROOTN + '/office.config.json'))
+    return `office.config.json ${PROBLEM}. Until it is repaired, the blocked folders cannot be kept, so only office.config.json can be opened.`;
+  if (!BY && who) return 'core/agency/roster.json cannot be read, so no agent may run until it is repaired.';
   if (!agent) return null;                                  // main session: normal app permissions
 
   if (agent.status === 'hold') return `${agent.name} is on hold; it may not run.`;

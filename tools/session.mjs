@@ -15,7 +15,7 @@ export function launchArgs(kind, slug) {
   throw new Error('use: desk | project <name>');
 }
 
-const run = (cmd, args) => new Promise((done, fail) => spawn(cmd, args, { cwd: ROOT, stdio: 'inherit' }).on('exit', done).on('error', fail));
+const run = (cmd, args) => new Promise((done, fail) => spawn(cmd, args, { cwd: ROOT, stdio: 'inherit' }).on('exit', done).on('error', fail));   // gives the exit code
 
 async function open(kind, slug) {
   const args = launchArgs(kind, slug), alive = path.join(DATA, `alive-${kind === 'project' ? slug : 'desk'}`);
@@ -25,8 +25,10 @@ async function open(kind, slug) {
   process.on('SIGINT', () => {});                                                    // Ctrl+C belongs to Claude Code
   const timer = setInterval(beat, 20000);
   try {
-    try { await run('claude', args); }
-    catch (e) { if (e.code !== 'ENOENT') throw e; await run('cmd.exe', ['/c', 'claude', ...args]); }
+    let code;
+    try { code = await run('claude', args); }
+    catch (e) { if (e.code !== 'ENOENT') throw e; code = await run('cmd.exe', ['/c', 'claude', ...args]); }
+    if (code) throw new Error(`Claude Code stopped with error ${code}. The lines above say why.`);   // or the window closes before you can read them
   } finally { clearInterval(timer); rmSync(alive, { force: true }); }
 }
 

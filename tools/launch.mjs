@@ -49,16 +49,20 @@ $s.Save()
   if (up?.pid) process.kill(up.pid);
   console.log(up ? 'Draftroom stopped.' : 'Draftroom was not running.');
 } else {
+  // The icon runs this in a minimised window, so a failure has to be a message box. The text goes by environment, not inside the command.
+  const stop = why => {
+    console.error('Draftroom did not start.\n' + why);
+    process.env.DRAFTROOM_WHY = `Draftroom did not start.\n\n${why}`;
+    powershell(`$null = (New-Object -ComObject WScript.Shell).Popup($env:DRAFTROOM_WHY, 0, 'Draftroom', 48)`);
+    process.exit(1);
+  };
   if (!await health()) {
-    execFileSync(process.execPath, [path.join(ROOT, 'tools', 'build-agents.mjs')], { cwd: ROOT, stdio: 'ignore' });
+    try { execFileSync(process.execPath, [path.join(ROOT, 'tools', 'build-agents.mjs')], { cwd: ROOT, stdio: 'pipe' }); }
+    catch (e) { stop(String(e.stderr || e.message).trim().slice(-600)); }
     powershell(`Start-Process -WindowStyle Hidden -WorkingDirectory ${ps(ROOT)} -FilePath ${ps(process.execPath)} -ArgumentList ${ps(`"${path.join(ROOT, 'server', 'office.mjs')}"`)}`);
     for (let i = 0; i < 40 && !await health(); i++) await new Promise(r => setTimeout(r, 250));
   }
-  if (!await health()) {
-    console.error('Draftroom did not start. Open a terminal in ' + ROOT + ' and run: npm start');
-    await new Promise(r => setTimeout(r, 60000));                                    // or the window vanishes with the message
-    process.exit(1);
-  }
+  if (!await health()) stop('Open a terminal in ' + ROOT + ' and run: npm start');
   // Chrome, Edge and Brave can show a page as its own app window: use it if your default browser is one of them.
   powershell(`$id = (Get-ItemProperty 'HKCU:\\Software\\Microsoft\\Windows\\Shell\\Associations\\UrlAssociations\\http\\UserChoice' -ErrorAction SilentlyContinue).ProgId
 $cmd = (Get-ItemProperty "Registry::HKEY_CLASSES_ROOT\\$id\\shell\\open\\command" -ErrorAction SilentlyContinue).'(default)'
