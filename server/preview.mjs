@@ -2,6 +2,7 @@
 // on http://<key>--<job folder>.localhost:8781. That is another origin than the office page (8780) on purpose: code in
 // a draft must never be able to press Approve. Every job gets its own address, so links like /assets/x.css work.
 import { pipeline } from 'node:stream';
+import { createHash } from 'node:crypto';
 import http from 'node:http';
 import { readFileSync, existsSync, readdirSync, realpathSync, statSync, createReadStream } from 'node:fs';
 import path from 'node:path';
@@ -11,6 +12,7 @@ export const PORT = Number(process.env.OFFICE_PREVIEW_PORT || 8781);
 const TYPES = { html: 'text/html', css: 'text/css', js: 'text/javascript', mjs: 'text/javascript', json: 'application/json', svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', avif: 'image/avif', ico: 'image/x-icon', mp4: 'video/mp4', webm: 'video/webm', mov: 'video/quicktime', woff2: 'font/woff2', woff: 'font/woff', ttf: 'font/ttf', txt: 'text/plain', csv: 'text/plain', xml: 'text/xml' };
 const PIC = /\.(png|jpe?g|webp|gif)$/i, FILM = /\.(mp4|webm|mov)$/i, SKIP = /^(\.|node_modules$|theme$|qa-engineer-checks$)/;
 const OWN = /^(brief|grade|feed)\.|^(score|review)-|^lessons-proposed/i;              // not the work itself
+const isDraft = f => /\.(md|txt)$/i.test(f) && !OWN.test(f) && !/handover/i.test(f);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 export function inside(root, f) {
@@ -62,14 +64,23 @@ export function preview(folder) {
   const { dir, job, files, pages, films, pics } = parts(folder);
   const url = f => at('f', folder, path.relative(dir, f));
   const read = f => readFileSync(path.join(dir, f), 'utf8');
-  const docs = files.filter(f => /\.(md|txt)$/i.test(f)), drafts = docs.filter(f => !OWN.test(f) && !/handover/i.test(f)), hand = docs.filter(f => /handover/i.test(f));
+  const drafts = files.filter(isDraft), hand = files.filter(f => /\.(md|txt)$/i.test(f) && /handover/i.test(f));
   const open = [
     ...pages.map((f, i) => ({ label: pages.length > 1 ? `Open ${path.relative(dir, f).split(path.sep)[0].replace(/(-site|\.html)$/, '').replace(/[-_]+/g, ' ')}` : 'Open the page', url: at('p' + i, folder, path.basename(f) === 'index.html' ? '' : path.basename(f)) })),
     ...films.map(f => ({ label: films.length > 1 ? 'Play ' + nice(f) : 'Play the video', url: url(f) })),
     ...designLinks([JSON.stringify(job.links || []).replaceAll('\\', ''), ...[...drafts, ...hand].map(read)]).map(l => ({ label: 'Open in ' + l.name, url: l.url })),
     ...(drafts.length ? drafts.slice(0, 3).map(f => ({ label: drafts.length > 1 ? 'Read ' + nice(f) : 'Read the draft', url: url(path.join(dir, f)) })) : hand.slice(0, 1).map(f => ({ label: 'Read the report', url: url(path.join(dir, f)) }))),
   ];
-  return { about: String(job.about || '').slice(0, 300) || (drafts[0] ? excerpt(read(drafts[0])) : ''), pics: pics.map(url), film: pics.length ? '' : films[0] ? url(films[0]) : '', open, files: files.map(f => ({ name: f, url: url(path.join(dir, f)) })) };
+  return { edit: drafts.length > 0, about: String(job.about || '').slice(0, 300) || (drafts[0] ? excerpt(read(drafts[0])) : ''), pics: pics.map(url), film: pics.length ? '' : films[0] ? url(films[0]) : '', open, files: files.map(f => ({ name: f, url: url(path.join(dir, f)) })) };
+}
+
+// The main text draft, and the owner's version of it once there is one (name-yours.md, beside the original).
+export function draftOf(folder) {
+  const { dir, files } = parts(folder);
+  const name = files.find(f => isDraft(f) && !/-yours\.\w+$/i.test(f));
+  if (!name) return null;
+  const yours = name.replace(/\.(\w+)$/, '-yours.$1');
+  return { name, yours, text: readFileSync(path.join(dir, files.includes(yours) ? yours : name), 'utf8') };
 }
 
 // ---- markdown as a page. shortcut: headings, lists, tables, code, bold and links only; enough for our drafts.
@@ -101,12 +112,31 @@ export function markdown(t) {
   if (code) out.push(`<pre>${esc(code.join('\n'))}</pre>`);
   shut(); return out.join('\n');
 }
-const sheet = (title, html) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${esc(title)}</title><style>
+// A Copy button under each heading of a draft: that section as plain text. The page may run this one script and no other.
+const COPY = `for (const h of document.querySelectorAll('main :is(h1,h2,h3,h4,h5,h6)')) {
+  const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Copy';
+  b.onclick = async () => {
+    const part = [];
+    for (let e = b.nextElementSibling; e && !(/^H\\d$/.test(e.tagName) && e.tagName <= h.tagName); e = e.nextElementSibling) {
+      if (e.tagName === 'BUTTON') continue;
+      const links = [...e.querySelectorAll('a')].filter(a => a.textContent !== a.getAttribute('href'));
+      for (const a of links) a.append(' (' + a.getAttribute('href') + ')');
+      part.push(e.innerText);
+      for (const a of links) a.lastChild.remove();
+    }
+    try { await navigator.clipboard.writeText(part.join('\\n\\n').trim()); b.textContent = 'Copied'; } catch { b.textContent = 'Could not copy'; }
+    setTimeout(() => { b.textContent = 'Copy'; }, 2000);
+  };
+  h.after(b);
+}`;
+const DRAFT_CSP = `default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-${createHash('sha256').update(COPY).digest('base64')}'`;
+const sheet = (title, html, script = '') => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${esc(title)}</title><style>
 body{margin:0;background:#141415;color:#ededed;font:16px/26px "IBM Plex Sans","Segoe UI",system-ui,sans-serif}main{max-width:760px;margin:0 auto;padding:48px 24px 96px;overflow-wrap:anywhere}
 h1{font-size:28px;line-height:36px;font-weight:500;margin:0 0 24px}h2{font-size:20px;line-height:28px;font-weight:500;margin:40px 0 12px}h3,h4,h5,h6{font-size:16px;font-weight:500;margin:28px 0 8px}
 p,ul,ol{margin:0 0 16px}li{margin:4px 0}a{color:#e0a458}code,pre{font:13px/20px "IBM Plex Mono",Consolas,monospace;background:#232325;border-radius:4px}code{padding:2px 4px}pre{padding:16px;overflow:auto}
 .t{overflow-x:auto;margin:0 0 24px}table{border-collapse:collapse;font-size:14px;line-height:20px;overflow-wrap:normal}th,td{text-align:left;vertical-align:top;padding:8px 16px 8px 0;border-bottom:1px solid #333}th{font-weight:500;color:#a1a1a6}
-blockquote{margin:0 0 16px;padding-left:16px;border-left:2px solid #444;color:#a1a1a6}hr{border:0;border-top:1px solid #333;margin:32px 0}</style></head><body><main>${html}</main></body></html>`;
+blockquote{margin:0 0 16px;padding-left:16px;border-left:2px solid #444;color:#a1a1a6}hr{border:0;border-top:1px solid #333;margin:32px 0}
+button{font:12px/16px inherit;color:#ededed;background:#232325;border:1px solid #333;border-radius:8px;padding:4px 12px;margin:0 0 12px;cursor:pointer}button:hover{background:#2c2c2f}h1+button{margin-top:-12px}</style></head><body><main>${html}</main>${script && `<script>${script}</script>`}</body></html>`;
 
 export function stream(req, res, f, head) {
   const size = statSync(f).size, m = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range || ''), from = m ? Number(m[1]) : 0, to = m && m[2] ? Math.min(Number(m[2]), size - 1) : size - 1;
@@ -130,8 +160,8 @@ export const server = http.createServer((req, res) => {
     if (!existsSync(f) || !inside(root, f)) return no(404, 'This file is not here any more.');
     const ext = path.extname(f).slice(1).toLowerCase();
     if (ext === 'md') {
-      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'" });
-      return res.end(sheet(path.basename(f), markdown(readFileSync(f, 'utf8'))));
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Security-Policy': DRAFT_CSP });
+      return res.end(sheet(path.basename(f), markdown(readFileSync(f, 'utf8')), COPY));
     }
     const type = TYPES[ext] || 'text/plain';
     stream(req, res, f, { 'Content-Type': /^text|json|javascript|svg/.test(type) ? type + '; charset=utf-8' : type, 'Cache-Control': 'no-cache' });

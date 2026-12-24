@@ -11,6 +11,7 @@ const EVENTS = path.join(ROOT, 'data', 'events.jsonl');
 export const DELIV = path.join(ROOT, 'workspace', 'deliverables');
 export const UPDATES = path.join(ROOT, 'workspace', 'updates');
 const ROSTER = path.join(ROOT, 'core', 'agency', 'roster.json');
+const AGENTS = path.join(ROOT, 'core', 'agency', 'agents');
 mkdirSync(DELIV, { recursive: true }); mkdirSync(UPDATES, { recursive: true });
 
 export const safeName = s => /^[\w.-]+$/.test(String(s || '')) && !String(s).includes('..');
@@ -32,8 +33,18 @@ export function jobs() {
       const j = JSON.parse(readFileSync(jf, 'utf8'));
       const files = readdirSync(path.join(DELIV, d.name)).filter(f => f !== 'job.json');
       return { folder: d.name, ...j, agents: authors(j.agents, team), files };
-    } catch { return null; }
+    } catch { return { folder: d.name, title: d.name, status: 'unreadable', agents: [], files: [] }; }   // shown, not silently dropped
   }).filter(Boolean).sort((a, b) => String(b.created || b.folder).localeCompare(String(a.created || a.folder)));
+}
+
+// A line in each of these agents' lessons files, then the agents are rebuilt to read it.
+export function addLesson(slugs, lines) {
+  for (const slug of slugs) {
+    const lf = path.join(AGENTS, slug, 'lessons.md');
+    const t = (existsSync(lf) ? readFileSync(lf, 'utf8') : '# Lessons\n').replace(/_None yet\.[^\n]*\n?/, '').trimEnd();
+    saveText(lf, t + [lines].flat().map(l => `\n- ${today()} ${l}`).join('') + '\n');
+  }
+  try { rebuild(); } catch {}
 }
 
 export async function decide(folder, approved, reason) {
@@ -43,19 +54,45 @@ export async function decide(folder, approved, reason) {
   j.status = approved ? 'approved' : 'rejected'; j.decided = new Date().toISOString(); j.reason = reason || '';
   saveJson(jf, j);
   // Lessons: every rejection, and approvals that carry a reason, go to the authors' lessons files.
-  if (!approved || reason) {
-    for (const slug of authors(j.agents)) {
-      const lf = path.join(ROOT, 'core', 'agency', 'agents', slug, 'lessons.md');
-      let t = (existsSync(lf) ? readFileSync(lf, 'utf8') : '# Lessons\n').replace(/_None yet\.[^\n]*\n?/, '');
-      t = t.trimEnd() + `\n- ${today()} ${approved ? 'approved' : 'rejected'} "${j.title}"${reason ? ': ' + reason : ''}\n`;
-      saveText(lf, t);
-    }
-    try { rebuild(); } catch {}
-  }
+  if (!approved || reason) addLesson(authors(j.agents), `${approved ? 'approved' : 'rejected'} "${j.title}"${reason ? ': ' + reason : ''}`);
   let notion = 'skipped';
   if (j.notion?.id) { try { await reviewTask(j.notion.id, approved, reason && `${reason}\nScore ${j.score ?? 'n/a'} · ${path.join(DELIV, folder)}`); notion = 'updated'; } catch (e) { notion = 'failed: ' + e.message; } }
-  appendFileSync(EVENTS, JSON.stringify({ ts: new Date().toISOString(), ev: 'Review', agent: 'you', label: `${approved ? 'approved' : 'rejected'} ${j.title}`, job: folder }) + '\n');
+  appendFileSync(EVENTS, JSON.stringify({ ts: new Date().toISOString(), ev: 'Review', agent: 'you', label: `${approved ? 'approved' : 'rejected'} ${j.title}`, job: folder, approved, agents: authors(j.agents) }) + '\n');
   return { ok: true, notion };
+}
+
+// ---- the owner's own version of a draft -------------------------------------------------------------
+// shortcut: lines are compared as sets, in order, so a moved line is not a change. Enough for a few edits.
+export function changedLines(before, after) {
+  const lines = t => t.split('\n').map(l => l.trim()).filter(Boolean), a = lines(before), b = lines(after);
+  const gone = a.filter(l => !b.includes(l)), added = b.filter(l => !a.includes(l));
+  const q = l => `"${l.length > 160 ? l.slice(0, 159) + '…' : l}"`;
+  return Array.from({ length: Math.min(3, Math.max(gone.length, added.length)) }, (_, i) =>
+    !gone[i] ? `added ${q(added[i])}` : !added[i] ? `removed ${q(gone[i])}` : `changed ${q(gone[i])} to ${q(added[i])}`);
+}
+// Saved beside the original (draft comes from preview.mjs draftOf); what changed teaches the authors.
+export function editDraft(folder, draft, text) {
+  const lines = changedLines(draft.text, text);
+  if (!lines.length) return { changed: 0 };
+  saveText(path.join(DELIV, folder, draft.yours), text);
+  const job = jobs().find(j => j.folder === folder);
+  addLesson(job?.agents || [], lines.map(l => `owner edited "${job?.title || folder}": ${l}`));
+  return { changed: lines.length, name: draft.yours };
+}
+
+// ---- what an agent has been told --------------------------------------------------------------------
+const NOTE = /^- .*(?:\n[ \t]+\S.*)*/gm;                          // one "- " line and the indented lines under it
+const noteFile = (slug, kind) => {
+  if (!['lessons', 'taught'].includes(kind) || !roster().agents.some(a => a.slug === slug)) throw new Error('unknown agent or note list');
+  const f = path.join(AGENTS, slug, kind + '.md');
+  return { f, text: existsSync(f) ? readFileSync(f, 'utf8').replace(/\r/g, '') : '' };
+};
+export const notes = slug => Object.fromEntries(['lessons', 'taught'].map(kind => [kind, noteFile(slug, kind).text.match(NOTE) || []]));
+export function removeNote(slug, kind, entry) {
+  const { f, text } = noteFile(slug, kind), m = [...text.matchAll(NOTE)].find(x => x[0] === entry);
+  if (!m) throw new Error('That note is not there any more. Reload the page.');
+  saveText(f, (text.slice(0, m.index) + text.slice(m.index + entry.length).replace(/^\n/, '')).trimEnd() + '\n');
+  rebuild();
 }
 
 // ---- weekly playbook updates -----------------------------------------------------------------------
@@ -94,8 +131,5 @@ export function rejectUpdate(file, reason) {
   if (u.status !== 'pending') throw new Error('already decided');
   u.status = 'rejected'; u.reason = reason; u.decided = new Date().toISOString(); saveJson(uf, u);
   if (u.kind !== 'lesson' || !reason) return;
-  const lf = path.join(ROOT, 'core', 'agency', 'agents', 'teacher', 'lessons.md');
-  const t = (existsSync(lf) ? readFileSync(lf, 'utf8') : '# Lessons\n').replace(/_None yet\.[^\n]*\n?/, '').trimEnd();
-  saveText(lf, t + `\n- ${today()} owner rejected the lesson "${u.title}" for ${u.slug}: ${reason}\n`);
-  rebuild();
+  addLesson(['teacher'], `owner rejected the lesson "${u.title}" for ${u.slug}: ${reason}`);
 }

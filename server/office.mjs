@@ -6,12 +6,12 @@ import { readFileSync, writeFileSync, existsSync, readdirSync, statSync, openSyn
 import { pipeline } from 'node:stream/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import { leadsByStage } from './notion.mjs';
 import * as todo from './todo.mjs';
 import * as crm from './crm.mjs';
-import { preview, stream, server as previews, PORT as PREVIEW_PORT } from './preview.mjs';
-import { safeName, roster, rebuild, jobs, decide, updates, applyUpdate, rejectUpdate } from './decisions.mjs';
+import { preview, draftOf, stream, server as previews, PORT as PREVIEW_PORT } from './preview.mjs';
+import { safeName, roster, rebuild, jobs, decide, editDraft, notes, removeNote, updates, applyUpdate, rejectUpdate, DELIV } from './decisions.mjs';
 import { labels } from './models.mjs';
 import { saveJson, loadJson } from './safe-file.mjs';
 
@@ -66,7 +66,7 @@ const unread = project => project || desk().alive ? '' : 'No desk is open, so no
 // The status line under the chat: would a message get through now, and was the last one answered?
 const WHEN = ts => new Date(ts).toTimeString().slice(0, 5);
 const CHAT = ['Brief', 'Reply', 'DeskStatus'];
-const opening = () => [...recent(40).filter(e => !CHAT.includes(e.ev)), ...recent(40, CHAT)].sort((a, b) => String(a.ts).localeCompare(String(b.ts)));   // what a page shows when it opens
+const opening = () => [...recent(40).filter(e => !CHAT.includes(e.ev)), ...recent(200, ['Brief', 'Reply']), ...recent(1, ['DeskStatus'])].sort((a, b) => String(a.ts).localeCompare(String(b.ts)));   // what a page shows when it opens
 function asked(project) {                                         // their messages since the last answer in that chat
   let list = [];
   for (const e of recent(2000, CHAT)) if ((e.project || '') === project) { if (e.ev === 'Brief') list.push(e); else if (e.ev === 'Reply') list = []; }
@@ -165,6 +165,14 @@ function follow(slug) {
   if (!brief.startsWith(AGAIN)) writeFileSync(file, `${AGAIN} The work below may be partly or fully done: first check workspace/deliverables/${slug}/ and the messages for this project in data/events.jsonl, tell the owner where it stands and wait for a go-ahead before changing anything.\n\n${brief}`);
   openProject(slug);
   note(slug, `Opened the window for ${p.name || slug} again.`);
+}
+
+// "Open folder" on a review card. explorer.exe ends with code 1 even when it worked, so it is not waited for.
+function openFolder(folder) {
+  const dir = path.join(DELIV, folder);
+  if (!statSync(dir, { throwIfNoEntry: false })?.isDirectory()) throw new Error('That folder is not there any more.');
+  if (process.env.OFFICE_NO_OPEN) return console.log('would open', dir);
+  spawn('explorer.exe', [dir], { detached: true, stdio: 'ignore' }).on('error', () => {}).unref();
 }
 
 // Files dropped in the chat: saved as they are, never opened or run by the server.
@@ -297,6 +305,25 @@ const server = http.createServer(async (req, res) => {
       const b = await body(req);
       if (!safeName(b.folder)) return json(res, 400, { error: 'bad folder' });
       return json(res, 200, await decide(b.folder, Boolean(b.approved), String(b.reason || '').slice(0, 500)));
+    }
+    if (req.method === 'POST' && u.pathname === '/api/folder') {
+      const b = await body(req);
+      if (!safeName(b.folder)) return json(res, 400, { error: 'bad folder' });
+      openFolder(b.folder); return json(res, 200, { ok: true });
+    }
+    if (u.pathname === '/api/draft') {                              // GET reads the main text draft, POST saves the owner's version
+      const b = req.method === 'POST' ? await body(req) : { folder: u.searchParams.get('folder') };
+      if (!safeName(b.folder)) return json(res, 400, { error: 'bad folder' });
+      const d = draftOf(b.folder);
+      if (!d) return json(res, 404, { error: 'This job has no text draft to edit.' });
+      if (req.method !== 'POST') return json(res, 200, d);
+      if (!String(b.text || '').trim()) return json(res, 400, { error: 'The box is empty, so nothing was saved.' });
+      return json(res, 200, editDraft(b.folder, d, String(b.text)));
+    }
+    if (req.method === 'GET' && u.pathname === '/api/notes') return json(res, 200, notes(String(u.searchParams.get('slug') || '')));
+    if (req.method === 'POST' && u.pathname === '/api/notes/remove') {
+      const b = await body(req);
+      removeNote(String(b.slug || ''), String(b.kind || ''), String(b.note || '')); return json(res, 200, { ok: true });
     }
     if (req.method === 'POST' && u.pathname === '/api/agent') {
       const b = await body(req); const r = roster();

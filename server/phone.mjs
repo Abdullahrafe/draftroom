@@ -177,7 +177,7 @@ export function phone({ tg, sendPhoto, savePhoto, owner, log }) {
       if (c.kind === 'job' ? js.find(j => j.folder === c.ref)?.status !== 'review' : !ups.some(u => u.file === c.ref)) await close(c, 'Already decided.');
     }
     const fresh = ups.filter(u => !known.has(u.file)), review = js.filter(j => j.status === 'review' && !known.has(j.folder));
-    for (const j of js) if (s.jobs[j.folder] !== j.status) {
+    for (const j of js) if (j.status !== 'unreadable' && s.jobs[j.folder] !== j.status) {
       if (s.alerts && !['review', 'approved', 'rejected'].includes(j.status)) await say(jobNews(j), { disable_notification: true });
       s.jobs[j.folder] = j.status; save();
     }
