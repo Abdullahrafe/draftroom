@@ -9,6 +9,8 @@ research/kb/entries/*.jsonl
 core/agency/agents/*/lessons.md
 core/agency/agents/*/taught.md
 
+draftroom-backup-*.zip
+
 # built on your PC
 .claude/agents/
 .claude/settings.local.json

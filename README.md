@@ -16,6 +16,8 @@ independent project. It is not made, endorsed or supported by Anthropic.
 - **Development:** Shopify, WordPress, Framer, Webflow and custom sites, built and checked locally.
 - **Graders:** Judge, Design Critic and QA Engineer. Work below 8.0 out of 10 goes back once.
 - A live office page, a review tray, a clients page and an optional Telegram bot.
+- Edit, copy and open drafts; keep approved ones as your style example; tell every agent about your business once.
+- Briefs that repeat every week, client replies checked against the brief, price proposals after a call.
 
 ## You need
 
@@ -59,7 +61,8 @@ Edit `office.config.json`:
 | `ffmpeg`, `python` | Commands or full paths, for the video features. |
 | `chrome` | Full path to Chrome if it is not in the usual place. The Teacher takes website pictures with it. |
 
-A setting name that is not in this table stops the agents, so a typo cannot switch a blocked folder off.
+A broken file or a setting name that is not in this table stops the agents and their file and terminal tools until
+you fix it, so a typo cannot switch a blocked folder off.
 
 Press **Restart** on the office page afterwards. Agents are described in `core/agency/`; starting or restarting
 builds them into `.claude/agents/`.
@@ -90,8 +93,9 @@ IDs), and add the connection to both databases. The field names must match exact
 
 ### Telegram: brief from your phone
 
-Make a bot with @BotFather, set `TELEGRAM_BOT_TOKEN` and `TELEGRAM_OWNER_ID` (your numeric user ID), then run
-`npm run telegram`. The bot answers only that ID.
+Make a bot with @BotFather and set `TELEGRAM_BOT_TOKEN` and `TELEGRAM_OWNER_ID` (your numeric user ID). The desktop
+icon then starts the bot hidden (log in `data/phone-bot.log`); `npm run telegram` runs it in a terminal. It answers
+only that ID, and once a day says what waits for you.
 
 ### Figma: design agents
 
@@ -110,7 +114,16 @@ videos without captions, Python with `faster-whisper`. Follow the terms of the s
 - The server listens on `127.0.0.1` only.
 - Draftroom never reads, stores or forwards your Claude sign-in. Do not use it to let other people use your
   subscription.
-- Your work and data stay in `data/` and `workspace/`, which git ignores.
+- Your work and data are in `data/` and `workspace/`, lessons in `core/agency/agents/` and your notes in
+  `research/kb/`; git ignores those. Settings you change (`office.config.json`, model choices, approved playbook
+  changes) are in tracked files.
+
+## Back up and update
+
+`npm run backup` puts your work, lessons and settings into one zip in this folder, without `.env`. To update, run
+`git pull` (with `git stash` before and `git stash pop` after, if it refuses). With a ZIP download, unzip into a new
+folder and follow "Update and back up" in the [guide](web/guide.html): unzipping over the old folder resets your
+settings.
 
 ## Check
 

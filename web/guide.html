@@ -108,6 +108,8 @@ footer{margin:40px 0 24px;border-top:1px solid var(--line);padding-top:20px}
   <a href="#phone"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/></svg>Telegram</a>
   <a href="#boards"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 4v16"/></svg>Notion</a>
   <a href="#yours"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Make it yours</a>
+  <a href="#more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>More you can do</a>
+  <a href="#update"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg>Update and back up</a>
   <a href="#help"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.7M12 17h.01"/></svg>Fix a problem</a>
   <div class="out"><a href="/">Back to the office</a><a href="/clients">Clients</a></div>
 </nav>
@@ -211,15 +213,16 @@ npm run shortcut</pre><button type="button" class="copy">Copy</button></div>
     </li>
     <li>
       <h3>Start the bot and get your ID</h3>
-      <div class="cmd"><pre>npm run telegram</pre><button type="button" class="copy">Copy</button></div>
+      <p>Run this, then double-click the Draftroom icon. The bot now starts with it, hidden.</p>
+      <div class="cmd"><pre>npm run stop</pre><button type="button" class="copy">Copy</button></div>
       <p>Send your bot any message. It answers with your ID:</p>
       <div class="shot" role="img" aria-label="The bot replies with your Telegram ID"><div class="chat"><div class="me">Hello</div><div>Your Telegram id is 123456789. Put TELEGRAM_OWNER_ID=123456789 in .env and restart. Nothing is saved until then.</div></div></div>
     </li>
     <li>
       <h3>Add your ID and start it again</h3>
-      <p>Put your number after <code>TELEGRAM_OWNER_ID=</code> and save. Press <code>Ctrl+C</code> in the bot window and run the command again. Keep that window open: the desktop icon does not start the bot. Then send <code>/menu</code> to get the buttons.</p>
+      <p>Put your number after <code>TELEGRAM_OWNER_ID=</code> and save. Run <code>npm run stop</code> again and double-click the icon. The office page shows <b>Phone bot on</b> at the top. Then send <code>/menu</code> to get the buttons.</p>
       <div class="shot" role="img" aria-label="A message passed to the Agency Head, and the bot's four menu buttons"><div class="chat"><div class="me">Write three post ideas for the bakery</div><div>📨 Passed to the Agency Head.</div><div class="keys"><span>📊 Status</span><span>🎓 Lessons</span><span>📦 Drafts</span><span>🔔 Alerts</span></div></div></div>
-      <p>Drafts arrive by themselves only with <b>🔔 Alerts</b> on; otherwise tap <b>📦 Drafts</b>. A link or screenshot goes to the Teacher: start the message with <code>/ask</code> to give it to the Agency Head.</p>
+      <p>Once a day it says what waits for you. Drafts arrive by themselves only with <b>🔔 Alerts</b> on; otherwise tap <b>📦 Drafts</b>. Reply to a draft's card to ask about that draft. A link or screenshot goes to the Teacher (press <b>Study what I shared</b> on the office page when you want it studied): start the message with <code>/ask</code> to give it to the Agency Head.</p>
       <label class="done"><input type="checkbox" data-step="telegram">Telegram works</label>
     </li>
   </ol>
@@ -293,8 +296,53 @@ npm run shortcut</pre><button type="button" class="copy">Copy</button></div>
     <tr><td>blockedFolders</td><td>Folders nothing may open, for example <code>["C:/Private"]</code>. Use forward slashes.</td></tr>
     <tr><td>country</td><td>Two letters, for example DE. Used when searching for remote work.</td></tr>
   </table></div>
-  <p>Spell the names exactly. An unknown name stops the agents, so a typo cannot switch a blocked folder off.</p>
+  <p>Spell the names exactly. An unknown name or a mistake in the file stops the agents and their file and terminal tools until you fix it, so a typo cannot switch a blocked folder off.</p>
   <p>Click an agent in the office picture to set its model and effort. Smaller models use less of your plan.</p>
+</section>
+
+<section id="more">
+  <h2>More you can do</h2>
+  <div class="table"><table>
+    <tr><th>Where</th><th>What it does</th></tr>
+    <tr><td>Review</td><td><b>Edit draft</b> saves your version and the agent learns from it. <b>Copy</b> on a draft page copies one section. <b>Open folder</b> shows the files. <b>All jobs</b> lists every job.</td></tr>
+    <tr><td>All jobs</td><td><b>Use as my style</b> on an approved draft: agents match your voice. The newest 3 are kept.</td></tr>
+    <tr><td>My business</td><td>What you sell, to whom and at what price. Every agent reads it.</td></tr>
+    <tr><td>Every week</td><td>A brief that repeats on one weekday. The desk must be open to take it.</td></tr>
+    <tr><td>Under the chat</td><td><b>A client replied</b>: paste their message. You get what changed against the brief, and a draft answer.</td></tr>
+    <tr><td>Clients</td><td>After a call: <b>Write the price proposal</b>. After a win: a testimonial message to copy and <b>Make a case study</b>.</td></tr>
+    <tr><td>Agent settings</td><td>See what an agent learned and remove any line of it.</td></tr>
+  </table></div>
+</section>
+
+<section id="update">
+  <h2>Update and back up</h2>
+  <p>To save your work, lessons and settings in one zip, run this in the Draftroom folder. Keys in <code>.env</code> are left out.</p>
+  <div class="cmd"><pre>npm run backup</pre><button type="button" class="copy">Copy</button></div>
+  <p>To update, do not unzip the new version over the old one: that resets your settings.</p>
+  <ol class="steps">
+    <li>
+      <h3>Stop Draftroom and back up</h3>
+      <div class="cmd"><pre>npm run stop
+npm run backup</pre><button type="button" class="copy">Copy</button></div>
+    </li>
+    <li>
+      <h3>Unzip the new version into a new folder</h3>
+    </li>
+    <li>
+      <h3>Bring your things across</h3>
+      <p>Open a terminal in the new folder. Change the first line to your old folder, then run it all.</p>
+      <div class="cmd"><pre>$old = &quot;C:\old\draftroom&quot;
+foreach ($d in &quot;data&quot;,&quot;workspace&quot;,&quot;research\kb\entries&quot;) { robocopy &quot;$old\$d&quot; $d /e }
+robocopy &quot;$old\core\agency\agents&quot; core\agency\agents lessons.md taught.md /s
+Copy-Item &quot;$old\.env&quot;,&quot;$old\office.config.json&quot; . -ErrorAction SilentlyContinue</pre><button type="button" class="copy">Copy</button></div>
+    </li>
+    <li>
+      <h3>Make the icon again</h3>
+      <div class="cmd"><pre>npm install
+npm run shortcut</pre><button type="button" class="copy">Copy</button></div>
+      <p>Choose each agent's model and effort again if you had changed them. Playbook changes you approved are in the old folder, in <code>core/agency/agents</code>.</p>
+    </li>
+  </ol>
 </section>
 
 <section id="help">
@@ -306,9 +354,10 @@ npm run shortcut</pre><button type="button" class="copy">Copy</button></div>
   <details><summary>npm says "running scripts is disabled"</summary><p>Type <code>npm.cmd</code> in place of <code>npm</code>, for example <code>npm.cmd install</code>.</p></details>
   <details><summary>The icon does nothing</summary><p>Try <a href="http://127.0.0.1:8780">127.0.0.1:8780</a> in your browser. If nothing is there, open a terminal in the Draftroom folder, run <code>npm start</code> and read the message.</p></details>
   <details><summary>I moved the folder</summary><p>Run <code>npm run shortcut</code> again.</p></details>
-  <details><summary>The bot does not answer</summary><p>Check the bot window is still open and shows no error. Make sure no other program uses the same bot.</p></details>
+  <details><summary>The bot does not answer</summary><p>The office page should say <b>Phone bot on</b>. If not, read <code>data/phone-bot.log</code> in the Draftroom folder. Make sure no other program uses the same bot.</p></details>
+  <details><summary>It says "Waiting for your OK"</summary><p>A terminal window asks a permission question. Answer it there.</p></details>
   <details><summary>Notion says it cannot find the database</summary><p>Add your connection under <b>Connections</b> on both databases, and check you copied the data source ID, not the page link.</p></details>
-  <details><summary>How do I stop Draftroom?</summary><p>Close the terminal windows, then run <code>npm run stop</code>.</p></details>
+  <details><summary>How do I stop Draftroom?</summary><p>Close the terminal windows, then run <code>npm run stop</code>. That also stops the phone bot.</p></details>
 </section>
 
 <footer><a href="/">Go to the office</a></footer>

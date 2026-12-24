@@ -32,6 +32,9 @@ Never edit .claude/agents by hand: edit core/agency/, then `node tools/build-age
 6. Tell the owner: what is in the tray, the score, anything they must decide. Keep it short.
 
 ## Answering the owner
+A message that starts `Redo <title> (<folder>):` means a rejected job: work in that folder, read the reason in its
+job.json, and set it back to `review` when done.
+
 `node tools/reply.mjs "..."` puts your answer on the office page (and the phone, if Telegram is set up). Plain
 text, short, no markdown tables. Long text can be piped on stdin.
 
